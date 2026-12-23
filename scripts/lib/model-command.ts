@@ -158,7 +158,9 @@ export const askCommand = async (
 		const reply = plainOutput(stdout);
 		const errors = plainOutput(stderr);
 		const seconds = Math.round((Date.now() - started) / 1000);
-		if (code === 0) return { reply, output: reply, seconds };
+		// A stopped command can still exit 0: with its program gone, the shell
+		// may reach the end of the command before the signal reaches it.
+		if (code === 0 && !timedOut) return { reply, output: reply, seconds };
 		const last = errors.trim().split("\n").pop();
 		return {
 			reply,

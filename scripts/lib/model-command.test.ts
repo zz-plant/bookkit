@@ -91,13 +91,15 @@ describe("askCommand", () => {
 	it.each([
 		["a list", "sleep 23.417; true"],
 		["a pipeline", "sleep 23.418 | cat"],
+		// It exits 0 when stopped, as a shell can once its last program is.
+		["a command that ends well", "trap 'exit 0' TERM; sleep 23.419"],
 	])(
 		"stops %s at its time limit, with everything it started, and says so",
 		async (_, command) => {
 			const slow = await askCommand(command, "", "PROMPT_FILE", 1000);
 			expect(slow.error).toBe("it had not finished after 1 s and was stopped");
 			expect(slow.seconds).toBeLessThan(4);
-			const sleep = command.split(/[;|]/)[0].trim();
+			const sleep = command.match(/sleep [\d.]+/)?.[0] ?? "";
 			const left = Bun.spawnSync(["pgrep", "-f", sleep]).stdout.toString();
 			expect(left.trim()).toBe("");
 		},

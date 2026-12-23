@@ -85,6 +85,8 @@ describe("requestHandlers", () => {
 		]) {
 			const response = await handlers.GET(context(true));
 			expect(response.body).toBeNull();
+			// Astro prints a [WARN] line for an empty error response.
+			expect(response.ok).toBe(true);
 		}
 	});
 

@@ -211,8 +211,9 @@ type RouteHandlers = { GET?: APIRoute; POST?: APIRoute };
  * answers that prerender with no body, so the build writes no file: a POST-only
  * route would otherwise come out as the 404 page saved under a `.json` name,
  * and a GET that reads what readers sent (analytics, feedback) would publish
- * the build machine's local log. On demand, a route without a GET answers GET
- * with 405 and the methods it does accept.
+ * the build machine's local log. The status is 204, because Astro warns about
+ * an empty error response. On demand, a route without a GET answers GET with
+ * 405 and the methods it does accept.
  */
 export const requestHandlers = <H extends RouteHandlers>(
 	handlers: H,
@@ -222,7 +223,7 @@ export const requestHandlers = <H extends RouteHandlers>(
 	return {
 		...handlers,
 		GET: (context) => {
-			if (context.isPrerendered) return new Response(null, { status: 404 });
+			if (context.isPrerendered) return new Response(null, { status: 204 });
 			if (read) return read(context);
 			return new Response(null, { status: 405, headers: { Allow: allow } });
 		},

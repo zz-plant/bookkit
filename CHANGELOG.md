@@ -4,6 +4,13 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-24 — Bun 1.4.5, for a certificate fix
+
+Maintenance mode allows security updates (`AGENTS.md`).
+
+- **Bun is pinned at 1.4.5** in `packageManager`, `engines`, `mise.toml`, the README badge, and `create-bookkit`. Bun before 1.4.4 can accept certificates it should reject (GHSA-26q8-h657-pf84), so someone on the network could change what it downloads. The lockfile is unchanged.
+- **Migration:** install Bun 1.4.5 (`mise install`).
+
 ## 2026-11-26 — Faster builds: icons and link previews no longer scan system fonts
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

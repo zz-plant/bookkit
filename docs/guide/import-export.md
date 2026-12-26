@@ -39,7 +39,10 @@
 - `releases/<id>.json` — an 8-second release-note clip: version, title, summary, highlights, changed sections.
 - Each also has a `.vertical.json` at 1080×1920 and an `.srt` caption file timed to its markers.
 - `manifest.json` — the bundle version (a content hash), fps, and each project's paths and markers.
+- `fonts/` — Newsreader (book voice) and Fragment Mono (apparatus), with their SIL OFL licenses.
 - `render.sh` — validates, measures, and renders every project into `renders/` from a Bloodshot checkout.
 - `README.md` — the Bloodshot commands to validate, measure text overflow, render, add captions, and run QA.
+
+The films follow Bookkit's reader typography: paper `#f7f4ed`, ink `#1d1b17`, one rubric accent `#a3301c`, Newsreader for prose and Fragment Mono for apparatus, hairline rules instead of gradients or cards.
 
 Bloodshot's `project` commands run from a Bloodshot source checkout (`./scripts/bloodshot project …`); the standalone CLI delegates them there. `project validate --preflight` checks the project, `project measure` reports text overflow, and `project render` writes the MP4. `render.sh` runs all three for every project; pass `BLOODSHOT=/path/to/scripts/bloodshot` if the checkout is elsewhere.

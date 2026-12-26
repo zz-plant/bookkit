@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "../_lib";
 import { type BookExportData, loadBookExportData } from "./book-export-data";
@@ -13,11 +19,25 @@ import {
 const FPS = 60;
 const MECHANISM_FRAMES = 600;
 const RELEASE_FRAMES = 480;
-const INK = "#F2EFE8";
-const MUTED = "#9AA4B2";
-const DIM = "#6F7785";
-const ACCENT = "#E76F51";
-const PAPER = "#101216";
+// Bookkit's two voices and one paper / one ink / one rubric palette.
+const PAPER = "#f7f4ed";
+const INK = "#1d1b17";
+const RUBRIC = "#a3301c";
+const MUTED = "#6f6b63";
+const FAINT = "#9a958c";
+const RULE = "#c9c4b9";
+const FONT_SERIF = "../fonts/Newsreader-Regular.ttf";
+const FONT_SERIF_MEDIUM = "../fonts/Newsreader-Medium.ttf";
+const FONT_SERIF_ITALIC = "../fonts/Newsreader-Italic.ttf";
+const FONT_MONO = "../fonts/FragmentMono-Regular.ttf";
+const FONT_FILES = [
+	"FragmentMono-Regular.ttf",
+	"Newsreader-Italic.ttf",
+	"Newsreader-Medium.ttf",
+	"Newsreader-Regular.ttf",
+	"OFL-FragmentMono.txt",
+	"OFL-Newsreader.txt",
+] as const;
 
 type Orientation = "landscape" | "vertical";
 
@@ -78,8 +98,15 @@ export type FilmExport = {
 	files: Record<string, string>;
 };
 
+const filmText = (value: string): string =>
+	value
+		.replaceAll("→", "›")
+		.replaceAll("←", "‹")
+		.replaceAll("✓", "yes")
+		.replaceAll("✔", "yes");
+
 const wrapText = (value: string, width: number): string => {
-	const words = value.replace(/\s+/g, " ").trim().split(" ");
+	const words = filmText(value).replace(/\s+/g, " ").trim().split(" ");
 	const lines: string[] = [];
 	let current = "";
 	for (const word of words) {
@@ -97,7 +124,7 @@ const wrapText = (value: string, width: number): string => {
 const bulletText = (items: readonly string[], width: number, max = 3): string =>
 	items
 		.slice(0, max)
-		.map((item) => wrapText(`• ${item}`, width))
+		.map((item) => wrapText(`– ${item}`, width))
 		.join("\n");
 
 const textMedia = (
@@ -105,7 +132,7 @@ const textMedia = (
 	options: {
 		size: number;
 		color: string;
-		weight?: string;
+		font?: string;
 		align?: "left" | "center" | "right";
 		lineHeight?: number;
 		tracking?: number;
@@ -115,7 +142,7 @@ const textMedia = (
 	text,
 	size: options.size,
 	color: options.color,
-	...(options.weight ? { weight: options.weight } : {}),
+	...(options.font ? { font: options.font } : {}),
 	align: options.align ?? "left",
 	valign: "top",
 	...(options.lineHeight ? { line_height: options.lineHeight } : {}),
@@ -334,40 +361,43 @@ export const buildToolFilm = (
 	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
 		bg: { type: "solid", color: PAPER },
-		glow: { type: "gradient", from: "#E76F5122", to: "#10121600", angle: 90 },
-		rule: { type: "solid", color: ACCENT, radius: 2 },
+		hairline: { type: "solid", color: RULE },
+		rule: { type: "solid", color: RUBRIC },
 		kicker: textMedia(`${book.toUpperCase()}  ·  TOOLKIT ACTION`, {
 			size: layout.kicker.size,
 			color: MUTED,
-			weight: "bold",
+			font: FONT_MONO,
 			tracking: 0.16,
 		}),
 		title: textMedia(name, {
 			size: layout.title.size,
 			color: INK,
-			weight: "bold",
+			font: FONT_SERIF_MEDIUM,
 			lineHeight: layout.title.lineHeight,
 			...singleLineTracking(name, -0.03),
 		}),
 		meta: textMedia(metaText, {
 			size: layout.meta.size,
-			color: ACCENT,
-			weight: "bold",
+			color: RUBRIC,
+			font: FONT_MONO,
 			lineHeight: layout.meta.lineHeight,
 		}),
 		trigger: textMedia(triggerText, {
 			size: layout.trigger.size,
-			color: "#D8D2C7",
+			color: INK,
+			font: FONT_SERIF_ITALIC,
 			lineHeight: layout.trigger.lineHeight,
 		}),
 		steps: textMedia(stepsText, {
 			size: stepsSize,
-			color: "#E8E2D7",
+			color: INK,
+			font: FONT_SERIF,
 			lineHeight: stepsLineHeight,
 		}),
 		footer: textMedia(`${tool.slug}  ·  toolkit action`, {
 			size: layout.footer.size,
-			color: DIM,
+			color: FAINT,
+			font: FONT_MONO,
 		}),
 	};
 	const markers: FilmMarkerMap = { title: 0, trigger: 60, steps: 150 };
@@ -394,14 +424,18 @@ export const buildToolFilm = (
 				rect: full,
 			},
 			{
-				id: "glow",
-				src: "glow",
+				id: "top_hairline",
+				src: "hairline",
 				track: 1,
 				at: 0,
 				in: 0,
 				duration: MECHANISM_FRAMES,
-				rect: [0, 0, size.width, Math.round(size.height * 0.48)],
-				opacity: 0.8,
+				rect: [
+					layout.kicker.rect[0],
+					size.width === 1920 ? 134 : 162,
+					size.width - layout.kicker.rect[0] * 2,
+					2,
+				],
 			},
 			{
 				id: "rule",
@@ -644,57 +678,62 @@ export const buildMechanismFilm = (
 	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
 		bg: { type: "solid", color: PAPER },
-		glow: { type: "gradient", from: "#E76F5122", to: "#10121600", angle: 90 },
-		rule: { type: "solid", color: ACCENT, radius: 2 },
+		hairline: { type: "solid", color: RULE },
+		rule: { type: "solid", color: RUBRIC },
 		kicker: textMedia(`${book.toUpperCase()}  ·  MECHANISM`, {
 			size: layout.kicker.size,
 			color: MUTED,
-			weight: "bold",
+			font: FONT_MONO,
 			tracking: 0.16,
 		}),
 		title: textMedia(title, {
 			size: layout.title.size,
 			color: INK,
-			weight: "bold",
+			font: FONT_SERIF_MEDIUM,
 			lineHeight: layout.title.lineHeight,
 			...singleLineTracking(title, -0.035),
 		}),
 		def: textMedia(definition, {
 			size: layout.definition.size,
-			color: "#D8D2C7",
+			color: INK,
+			font: FONT_SERIF_ITALIC,
 			lineHeight: layout.definition.lineHeight,
 		}),
 		is: textMedia(isText, {
 			size: isSize,
-			color: "#E8E2D7",
+			color: INK,
+			font: FONT_SERIF,
 			lineHeight: isLineHeight,
 		}),
 		isnot: textMedia(isNotText, {
 			size: isNotSize,
-			color: "#C9C2B6",
+			color: INK,
+			font: FONT_SERIF,
 			lineHeight: isNotLineHeight,
 		}),
 		label_is: textMedia("IS", {
 			size: layout.isLabel.size,
-			color: ACCENT,
-			weight: "bold",
+			color: RUBRIC,
+			font: FONT_MONO,
 			tracking: 0.18,
 		}),
 		label_isnot: textMedia("IS NOT", {
 			size: layout.isNotLabel.size,
 			color: MUTED,
-			weight: "bold",
+			font: FONT_MONO,
 			tracking: 0.18,
 		}),
 		footer: textMedia(`${mechanism.slug}  ·  mechanism`, {
 			size: layout.footer.size,
-			color: DIM,
+			color: FAINT,
+			font: FONT_MONO,
 		}),
 	};
 	if (testText) {
 		media.test = textMedia(testText, {
 			size: layout.test.size,
 			color: MUTED,
+			font: FONT_SERIF_ITALIC,
 			lineHeight: layout.test.lineHeight,
 		});
 	}
@@ -722,14 +761,18 @@ export const buildMechanismFilm = (
 			rect: full,
 		},
 		{
-			id: "glow",
-			src: "glow",
+			id: "top_hairline",
+			src: "hairline",
 			track: 1,
 			at: 0,
 			in: 0,
 			duration: MECHANISM_FRAMES,
-			rect: [0, 0, size.width, Math.round(size.height * 0.48)],
-			opacity: 0.8,
+			rect: [
+				layout.kicker.rect[0],
+				size.width === 1920 ? 134 : 162,
+				size.width - layout.kicker.rect[0] * 2,
+				2,
+			],
 		},
 		{
 			id: "rule",
@@ -832,6 +875,18 @@ export const buildMechanismFilm = (
 			rect: layout.footer.rect,
 		},
 	];
+	if (orientation === "landscape") {
+		clips.push({
+			id: "column_rule",
+			src: "hairline",
+			track: 12,
+			at: 180,
+			in: 0,
+			duration: MECHANISM_FRAMES - 180,
+			rect: evenRect([940, colY, 2, colH]),
+			transform: fadeIn(24),
+		});
+	}
 	if (testText) {
 		clips.push({
 			id: "test",
@@ -872,47 +927,98 @@ export const buildReleaseFilm = (
 	const sectionsText =
 		release.changedSections.join("  ·  ").trim() || "Release notes";
 	const sections = wrapText(sectionsText, layout.sections.wrap);
+	const summaryY =
+		layout.title.rect[1] +
+		lineCount(title) * layout.title.lineHeight +
+		(orientation === "landscape" ? 40 : 52);
+	const summaryBottom =
+		summaryY + lineCount(summary) * layout.summary.lineHeight;
+	const highlightsY = summaryBottom + (orientation === "landscape" ? 40 : 48);
+	const highlightsBottom =
+		highlightsY + lineCount(highlights) * layout.highlights.lineHeight;
+	const sectionsY = highlightsBottom + (orientation === "landscape" ? 40 : 48);
+	layout.title.rect = [
+		layout.title.rect[0],
+		layout.title.rect[1],
+		layout.title.rect[2],
+		lineCount(title) * layout.title.lineHeight + 10,
+	];
+	layout.summary.rect = [
+		layout.summary.rect[0],
+		summaryY,
+		layout.summary.rect[2],
+		lineCount(summary) * layout.summary.lineHeight + 10,
+	];
+	layout.highlights.rect = [
+		layout.highlights.rect[0],
+		highlightsY,
+		layout.highlights.rect[2],
+		lineCount(highlights) * layout.highlights.lineHeight + 10,
+	];
+	layout.sections.rect = [
+		layout.sections.rect[0],
+		sectionsY,
+		layout.sections.rect[2],
+		lineCount(sections) * layout.sections.lineHeight + 10,
+	];
+	for (const entry of [
+		layout.kicker,
+		layout.version,
+		layout.title,
+		layout.summary,
+		layout.highlights,
+		layout.sections,
+		layout.date,
+	]) {
+		entry.rect = evenRect(entry.rect);
+	}
+	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
 		bg: { type: "solid", color: PAPER },
-		glow: { type: "gradient", from: "#E76F5130", to: "#10121600", angle: 90 },
-		rule: { type: "solid", color: ACCENT, radius: 2 },
+		hairline: { type: "solid", color: RULE },
+		rule: { type: "solid", color: RUBRIC },
 		kicker: textMedia(`${book.toUpperCase()}  ·  RELEASE NOTES`, {
 			size: layout.kicker.size,
 			color: MUTED,
-			weight: "bold",
+			font: FONT_MONO,
 			tracking: 0.16,
 		}),
 		version: textMedia(`v${release.version}`, {
 			size: layout.version.size,
-			color: ACCENT,
-			weight: "bold",
+			color: RUBRIC,
+			font: FONT_MONO,
+			tracking: 0.08,
 		}),
 		title: textMedia(title, {
 			size: layout.title.size,
 			color: INK,
-			weight: "bold",
+			font: FONT_SERIF_MEDIUM,
 			lineHeight: layout.title.lineHeight,
 			...singleLineTracking(title, -0.03),
 		}),
 		summary: textMedia(summary, {
 			size: layout.summary.size,
-			color: "#D8D2C7",
+			color: INK,
+			font: FONT_SERIF_ITALIC,
 			lineHeight: layout.summary.lineHeight,
 		}),
 		highlights: textMedia(highlights, {
 			size: layout.highlights.size,
-			color: "#E8E2D7",
+			color: INK,
+			font: FONT_SERIF,
 			lineHeight: layout.highlights.lineHeight,
 		}),
 		sections: textMedia(sections, {
 			size: layout.sections.size,
 			color: MUTED,
+			font: FONT_MONO,
 			lineHeight: layout.sections.lineHeight,
 			...singleLineTracking(sections, 0.08),
 		}),
 		date: textMedia(release.date, {
 			size: layout.date.size,
-			color: DIM,
+			color: FAINT,
+			font: FONT_MONO,
 		}),
 	};
 	const markers: FilmMarkerMap = {
@@ -944,14 +1050,18 @@ export const buildReleaseFilm = (
 				rect: full,
 			},
 			{
-				id: "glow",
-				src: "glow",
+				id: "top_hairline",
+				src: "hairline",
 				track: 1,
 				at: 0,
 				in: 0,
 				duration: RELEASE_FRAMES,
-				rect: [0, 0, size.width, Math.round(size.height * 0.52)],
-				opacity: 0.85,
+				rect: [
+					layout.kicker.rect[0],
+					size.width === 1920 ? 134 : 162,
+					size.width - layout.kicker.rect[0] * 2,
+					2,
+				],
 			},
 			{
 				id: "rule",
@@ -1281,6 +1391,8 @@ Bloodshot source checkout (the standalone CLI delegates them to \`scripts/bloods
 \`\`\`
 
 Vertical caption rect: \`[72, 1630, 936, 140]\` (landscape default is fine for 16:9).
+Fonts: \`fonts/\` carries Newsreader and Fragment Mono (SIL OFL; licenses beside them),
+the two voices of Bookkit's reader typography.
 `;
 	files["render.sh"] = `#!/usr/bin/env sh
 # Render every film project in this folder with Bloodshot.
@@ -1327,5 +1439,17 @@ export async function exportBookFilms(
 			relativePath.endsWith(".sh") ? { encoding: "utf8", mode: 0o755 } : "utf8",
 		);
 	}
-	return { dir, manifest, files: Object.keys(files).sort() };
+	const fontSource = join(import.meta.dir, "film-fonts");
+	mkdirSync(join(dir, "fonts"), { recursive: true });
+	for (const name of FONT_FILES) {
+		copyFileSync(join(fontSource, name), join(dir, "fonts", name));
+	}
+	return {
+		dir,
+		manifest,
+		files: [
+			...Object.keys(files),
+			...FONT_FILES.map((name) => `fonts/${name}`),
+		].sort(),
+	};
 }

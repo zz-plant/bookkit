@@ -242,7 +242,7 @@ export async function exportCommand() {
 		const { manifest } = written;
 		const shown = relative(process.cwd(), written.dir);
 		console.log(
-			`Film projects for ${book} (version ${manifest.version}): ${manifest.mechanisms.length} mechanism(s), ${manifest.releases.length} release note(s), landscape + vertical, captions.\nWritten to ${shown.startsWith("..") ? written.dir : shown}`,
+			`Film projects for ${book} (version ${manifest.version}): ${manifest.mechanisms.length} mechanism(s), ${manifest.tools.length} toolkit action(s), ${manifest.releases.length} release note(s), landscape + vertical, captions.\nWritten to ${shown.startsWith("..") ? written.dir : shown}`,
 		);
 		process.exit(0);
 	}

@@ -33,6 +33,7 @@ describe("buildFilmExport", () => {
 		expect(a.manifest.book).toBe("on-call");
 		expect(a.manifest.fps).toBe(60);
 		expect(a.manifest.mechanisms.length).toBe(data.mechanisms.length);
+		expect(a.manifest.tools.length).toBe(data.tools.length);
 		expect(a.manifest.releases.length).toBe(releases.length);
 
 		const entry = a.manifest.mechanisms.find(
@@ -50,7 +51,18 @@ describe("buildFilmExport", () => {
 		expect(a.files[entry.captions]).toContain("Incident Triage");
 		expect(a.files[entry.captions]).toContain("-->");
 		expect(a.files["manifest.json"]).toContain('"renderer": "bloodshot"');
-		expect(a.files["README.md"]).toContain("project render");
+		expect(a.files["README.md"]).toContain("render.sh");
+		expect(a.files["render.sh"]).toContain("project validate");
+		const toolEntry = a.manifest.tools.find(
+			(item) => item.slug === "classify-alert-severity",
+		);
+		expect(toolEntry).toBeDefined();
+		if (toolEntry) {
+			const toolProject = JSON.parse(a.files[toolEntry.landscape]);
+			expect(toolProject.markers.steps).toBe(150);
+			expect(toolProject.media.meta.text).toContain("min");
+			expect(a.files[toolEntry.captions]).toContain("Steps:");
+		}
 	});
 
 	it("builds a release-note film from the book's releases", async () => {
@@ -77,6 +89,8 @@ describe("exportBookFilms", () => {
 		expect(result.files).toContain("mechanisms/incident-triage.json");
 		expect(result.files).toContain("mechanisms/incident-triage.vertical.json");
 		expect(result.files).toContain("mechanisms/incident-triage.srt");
+		expect(result.files).toContain("tools/classify-alert-severity.json");
+		expect(result.files).toContain("render.sh");
 		expect(existsSync(join(dir, "manifest.json"))).toBe(true);
 		const manifest = JSON.parse(
 			readFileSync(join(dir, "manifest.json"), "utf8"),

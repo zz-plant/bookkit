@@ -35,10 +35,11 @@
 `bun run bookkit export [book] --film [--out <dir>]` writes deterministic [Bloodshot](https://github.com/anomalyco/bloodshot) JSON projects from the book's records to `apps/<book>/exports/film/` (or `--out`):
 
 - `mechanisms/<slug>.json` — a 10-second, 1920×1080, 60 fps mechanism explainer: title, definition, `is`, `isNot`, first test.
-- `mechanisms/<slug>.vertical.json` — the same film at 1080×1920 for social clips.
-- `releases/<id>.json` and `releases/<id>.vertical.json` — an 8-second release-note clip: version, title, summary, highlights, changed sections.
-- `mechanisms/<slug>.srt`, `releases/<id>.srt` — SRT captions timed to the film's markers.
+- `tools/<slug>.json` — a 10-second toolkit-action card: name, timebox, mechanism, trigger, numbered steps.
+- `releases/<id>.json` — an 8-second release-note clip: version, title, summary, highlights, changed sections.
+- Each also has a `.vertical.json` at 1080×1920 and an `.srt` caption file timed to its markers.
 - `manifest.json` — the bundle version (a content hash), fps, and each project's paths and markers.
+- `render.sh` — validates, measures, and renders every project into `renders/` from a Bloodshot checkout.
 - `README.md` — the Bloodshot commands to validate, measure text overflow, render, add captions, and run QA.
 
-Bloodshot's `project` commands run from a Bloodshot source checkout (`./scripts/bloodshot project …`); the standalone CLI delegates them there. `project validate --preflight` checks the project, `project measure` reports text overflow, and `project render` writes the MP4.
+Bloodshot's `project` commands run from a Bloodshot source checkout (`./scripts/bloodshot project …`); the standalone CLI delegates them there. `project validate --preflight` checks the project, `project measure` reports text overflow, and `project render` writes the MP4. `render.sh` runs all three for every project; pass `BLOODSHOT=/path/to/scripts/bloodshot` if the checkout is elsewhere.

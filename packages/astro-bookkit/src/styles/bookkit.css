@@ -7,20 +7,15 @@
  * base.css                  reset, body, links, focus ring, selection, form controls, skip link
  * header-footer.css         page shell, site header and footer, colophon, running head, top nav
  * menu.css                  the More toggle and its menu, site and reader settings, version and language switchers
- * notices.css               translation notice, preview notice, status actions
  * prose.css                 the reading column: body text, apparatus voice, lists, blockquotes, headings, lede
  * cards.css                 card and stat grids, export panel, cards, meta and eyebrow text, section headers
  * hero.css                  home and hub openings, resume-reading and draft notes, primary action, content blocks
- * preview-links.css         the author's preview-links panel
  * item-lists.css            index pages: list links, next-action panel, filters, density toggle, empty state, A-Z nav
  * buttons-wayfinding.css    pills, buttons, back link, jump nav, breadcrumb, next steps
  * procedures.css            step lists and checklists, fact and situation lists, detail and tag grids, definition
- * search.css                the shell the search, Ask, and keyboard-help dialogs share; search field and results
- * ask.css                   the Ask panel: form, answer, citations, model-download consent
+ * search.css                the shell the search and keyboard-help dialogs share; search field and results
  * keyboard-help.css         dialog close button, key hints, keyboard-help list, viewport highlight
  * releases.css              release notes and the version archive
- * analytics.css             analytics dashboard: filters, metric cards, sparklines, tables
- * feedback.css              feedback widget and feedback dashboard
  * mobile.css                .sr-only, then the phone (max-width: 720px) overrides and the bottom bar
  * chapter.css               progress bar, code and pre, heading anchors, chapter layout and contents rail, pagination
  * print.css                 print styles
@@ -31,20 +26,15 @@
 @import "./partials/base.css";
 @import "./partials/header-footer.css";
 @import "./partials/menu.css";
-@import "./partials/notices.css";
 @import "./partials/prose.css";
 @import "./partials/cards.css";
 @import "./partials/hero.css";
-@import "./partials/preview-links.css";
 @import "./partials/item-lists.css";
 @import "./partials/buttons-wayfinding.css";
 @import "./partials/procedures.css";
 @import "./partials/search.css";
-@import "./partials/ask.css";
 @import "./partials/keyboard-help.css";
 @import "./partials/releases.css";
-@import "./partials/analytics.css";
-@import "./partials/feedback.css";
 @import "./partials/mobile.css";
 @import "./partials/chapter.css";
 @import "./partials/print.css";

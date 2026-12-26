@@ -50,7 +50,7 @@ describe("inspectBuildOutput", () => {
 
 		const result = await inspectBuildOutput({ book: "on-call", distDir: dist });
 		const lockouts = result.findings.filter((f) =>
-			f.message.includes("preview lockout"),
+			f.message.includes("lockout page"),
 		);
 
 		expect(result.ok).toBe(false);
@@ -217,16 +217,6 @@ describe("inspectBuildOutput", () => {
 		});
 		expect(indexable.ok).toBe(false);
 		expect(indexable.findings[0]?.message).toContain("not published or stable");
-	});
-
-	it("refuses preview access on a static build, since nothing enforces it", async () => {
-		const result = await inspectBuildOutput({
-			book: "bad-people",
-			distDir: dist,
-			previewAccessOnStaticSite: true,
-		});
-		expect(result.ok).toBe(false);
-		expect(result.findings[0]?.message).toContain("every page here is public");
 	});
 
 	it("requires a chapter page once the book is past draft", async () => {

@@ -17,7 +17,7 @@ Bookkit compiles a nonfiction book, written as MDX files, into a website with se
 
 It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on [Astro](https://astro.build). There is no editor and no CMS: you edit files, run `bun run bookkit`, and commit with git.
 
-> **AI may propose; the compiler decides.**
+> **The book as software.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/bookkit-check-dark.svg">
@@ -166,7 +166,7 @@ bun run bookkit deploy my-book --dry-run   # content checks, build, and wrangler
 bun run bookkit deploy my-book             # every check, build, and publish to Cloudflare
 ```
 
-`bookkit build` builds a book with content errors too, and ends with any export warnings (an image the PDF shows as alt text); `bookkit deploy` is the command that refuses errors. `preview`, `serve`, and `start` are other names for `dev`, and `init` for `new book`. With one book in the workspace, commands take it without its name. [Publishing](./docs/guide/publishing.md) covers deploy, CI, and the server runtime.
+`bookkit build` builds a book with content errors too, and ends with any export warnings (an image the PDF shows as alt text); `bookkit deploy` is the command that refuses errors. `preview`, `serve`, and `start` are other names for `dev`, and `init` for `new book`. With one book in the workspace, commands take it without its name. [Publishing](./docs/guide/publishing.md) covers deploy and CI.
 
 ## Example books in this repository
 
@@ -201,7 +201,7 @@ Bad People, Running Hot and Crumple Zone are drafts by one author, held to one v
 | [Concepts and configuration](./docs/guide/concepts.md) | Record types, frames, book status, every `book.config.ts` field, and the files Bookkit writes. |
 | [What the checks enforce](./docs/guide/checks.md) | Content rules, link and HTML safety, build checks, runbook coverage, accessibility. |
 | [Import and exports](./docs/guide/import-export.md) | Importing notes; what the PDF, EPUB, and GitBook export contain. |
-| [What readers get](./docs/guide/reader-site.md) | The reader site: wayfinding, search, releases, the Ask panel. |
+| [What readers get](./docs/guide/reader-site.md) | The reader site: wayfinding, search, releases, link previews. |
 | [Publishing](./docs/guide/publishing.md) | Deploy, deploy from CI, static and server builds, server environment. |
 | [Proposals, AI, and MCP](./docs/guide/ai.md) | `propose`, the embedding model, and the MCP endpoint for agents. |
 | [Several books](./docs/guide/corpus.md) | Holding mechanisms to one meaning across books: judges, rulings, merges. |

@@ -3,7 +3,6 @@ import {
 	type PendingKeyboardSequence,
 	resolveKeyboardSequence,
 } from "./keyboard-sequences";
-import type { QaController } from "./qa-controller";
 import type { SearchController } from "./search-controller";
 
 type HelpPanelController = {
@@ -16,7 +15,6 @@ type KeyboardShortcutsOptions = {
 	toggleButton: HTMLButtonElement | null;
 	mainRoot: HTMLElement | null;
 	search: SearchController | null;
-	qa: QaController | null;
 };
 
 /**
@@ -97,7 +95,6 @@ export const initializeKeyboardShortcuts = ({
 	toggleButton,
 	mainRoot,
 	search,
-	qa,
 }: KeyboardShortcutsOptions): void => {
 	const help = initializeHelpPanel(root, toggleButton);
 	const headings = mainRoot ? jumpHeadings(mainRoot) : [];
@@ -164,7 +161,6 @@ export const initializeKeyboardShortcuts = ({
 	) => {
 		if (command.type === "dismiss-panels") {
 			search?.close();
-			qa?.close();
 			help.close();
 			if (document.body.classList.contains("focus-mode")) {
 				document.body.classList.remove("focus-mode");

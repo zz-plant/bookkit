@@ -38,7 +38,6 @@ export const PAGE_TYPES: readonly PageType[] = [
 	{ label: "release notes", path: "/release-notes/" },
 	{ label: "versions", path: "/versions/" },
 	{ label: "author tools", path: "/read/tools/" },
-	{ label: "analytics", path: "/read/analytics/" },
 	{ label: "new book", path: "/new-book/" },
 	{ label: "not found", path: "/404.html" },
 ];

@@ -118,7 +118,6 @@ if (!form || !output) {
 				audience: "Team leads and technical program leaders",
 				mechanisms: "constraint-mapping\nfeedback-cadence\nrisk-budgeting",
 				chapters: "overview\noperating-rhythm\nrecovery-patterns",
-				locales: "en, es",
 				bookKey: "operator-playbook",
 				siteUrl: "https://operator-playbook.book",
 				domains: "https://www.operator-playbook.com",

@@ -3,14 +3,13 @@ import ts from "typescript";
 export type SeoSiteConfig = {
 	url?: string;
 	indexable?: boolean;
-	runtime?: string;
 };
 
 /**
- * Reads `bookConfig.site.url`, `.indexable`, and `.runtime` from a
- * book.config.ts source without running it. Follows the shapes authors write:
- * `{ ... } as const`, `site: sharedSite`, `{ site }`, and spreads. Values that
- * are not literals (`indexable: isProduction`) are left unset.
+ * Reads `bookConfig.site.url` and `.indexable` from a book.config.ts source
+ * without running it. Follows the shapes authors write: `{ ... } as const`,
+ * `site: sharedSite`, `{ site }`, and spreads. Values that are not literals
+ * (`indexable: isProduction`) are left unset.
  */
 export function extractSiteConfig(source: string): SeoSiteConfig | null {
 	const parsed = parseBookConfig(source);
@@ -18,14 +17,6 @@ export function extractSiteConfig(source: string): SeoSiteConfig | null {
 	const siteNode = readObjectProperty(parsed.bookConfig, "site");
 	if (!siteNode) return null;
 	return evaluateSiteNode(siteNode, parsed.objectBindings, new Set());
-}
-
-/**
- * Whether `bookConfig.previewAccess.enabled` is the literal `true`. A static
- * build cannot enforce preview tokens, so check:build refuses that pairing.
- */
-export function extractPreviewAccessEnabled(source: string): boolean {
-	return extractBooleanSetting(source, "previewAccess", "enabled") === true;
 }
 
 /**
@@ -154,10 +145,6 @@ function evaluateSiteObject(
 		if (key === "indexable") {
 			const value = readBooleanLiteral(property.initializer);
 			if (value !== null) result.indexable = value;
-		}
-		if (key === "runtime") {
-			const value = readStringLiteral(unwrapExpression(property.initializer));
-			if (value) result.runtime = value;
 		}
 	}
 

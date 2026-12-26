@@ -1,6 +1,5 @@
 ---
 import "./read-hub/read-hub.css";
-import { formatTranslationCompleteness } from "../book/read-routes";
 import type { ReadHubConfig, ReadHubSection } from "../book/read-hub";
 
 export type Props = ReadHubConfig & {
@@ -139,7 +138,6 @@ const showChangeMarkers =
               if (!section) {
                 return null;
               }
-              const completenessLabel = formatTranslationCompleteness(section.completeness ?? null);
               const changeMeta = showChangeMarkers ? section.latestChange : undefined;
               return (
                 <a
@@ -148,14 +146,9 @@ const showChangeMarkers =
                   data-section-key={section.sectionKey}
                   data-change-date={changeMeta?.date ?? ""}
                 >
-                  {(completenessLabel || changeMeta) && (
+                  {changeMeta && (
                     <div class="read-surface-card__meta">
-                      {completenessLabel && (
-                        <span class="read-meta-chip read-meta-chip--status">{completenessLabel}</span>
-                      )}
-                      {!completenessLabel && changeMeta && (
-                        <span class="read-meta-chip read-meta-chip--update">Updated in v{changeMeta.version}</span>
-                      )}
+                      <span class="read-meta-chip read-meta-chip--update">Updated in v{changeMeta.version}</span>
                     </div>
                   )}
                   <h4>{section.title}</h4>

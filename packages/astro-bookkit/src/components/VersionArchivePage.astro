@@ -12,7 +12,6 @@ export type Props = {
 	bookKey?: string;
 	versions: BookVersionEntry[];
 	description?: string;
-	prefixSegment?: string;
 	siteUrl?: string;
 	metaDescription?: string;
 	ogImage?: string;
@@ -27,10 +26,6 @@ export type Props = {
 	canonicalPath?: string;
 	canonicalUrl?: string;
 	robots?: string;
-	/** `site.runtime === "server"`; see `runtimeFeatures`. Default false. */
-	hasServerRuntime?: boolean;
-	/** Ask the book, when the runtime has its endpoint. Default false. */
-	aiQaEnabled?: boolean;
 };
 
 const {
@@ -41,7 +36,6 @@ const {
 	bookKey = "book",
 	versions,
 	description = "Every published version of this book.",
-	prefixSegment = "v",
 	siteUrl,
 	metaDescription,
 	ogImage,
@@ -56,8 +50,6 @@ const {
 	canonicalPath,
 	canonicalUrl,
 	robots,
-	hasServerRuntime = false,
-	aiQaEnabled = false,
 } = Astro.props;
 
 const renderState = createBookLayoutRenderState({
@@ -83,19 +75,12 @@ const renderState = createBookLayoutRenderState({
 	},
 	requestPathname: Astro.url.pathname,
 	versionEntries: versions,
-	versionPrefix: prefixSegment,
-	locales: [],
-	defaultLocale: "en",
-	includeDefaultLocalePrefix: false,
-	localeLabel: "Language",
-	isPreview: false,
 });
 
-// The latest version is the book; an older one links to what changed in
-// it, on a server as on a static build (see versionHref).
+// The latest version is the book; an older one links to what changed in it.
 const entries = versions.map((entry) => ({
 	...entry,
-	href: versionHref("/", entry, { prefixSegment }),
+	href: versionHref("/", entry),
 	linkLabel: entry.isLatest
 		? "View latest version"
 		: `What changed in v${entry.version}`,
@@ -106,10 +91,6 @@ const entries = versions.map((entry) => ({
   bookTitle={bookTitle}
   bookVersion={bookVersion}
   bookKey={bookKey}
-  hasServerRuntime={hasServerRuntime}
-  aiQaEnabled={aiQaEnabled}
-  versions={versions}
-  versionPrefix={prefixSegment}
   siteUrl={siteUrl}
   metaDescription={metaDescription}
   ogImage={ogImage}

@@ -81,7 +81,7 @@ describe("a scratch workspace", () => {
 		const { workspace, appDir } = createBookWorkspace("fixture-og-", "og-off");
 		made.push(workspace);
 		expect(readFileSync(join(appDir, "astro.config.mjs"), "utf8")).toMatch(
-			/\bbookkit\(\{ ogImages: false,/,
+			/\bbookkit\(\{ ogImages: false[\s,}]/,
 		);
 	});
 });

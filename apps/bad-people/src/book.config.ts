@@ -15,33 +15,6 @@ export const bookConfig = {
 				"How systems normalize harm, and how to respond with small, reversible actions.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-			{
-				code: "es",
-				label: "Español",
-				completeness: 0.65,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"Someone who feels isolated and over-responsible, and unsure how to act when harm is treated as normal.",

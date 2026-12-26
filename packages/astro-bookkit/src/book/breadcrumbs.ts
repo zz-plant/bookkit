@@ -11,8 +11,3 @@ export const readRoutePrefixFromPathname = (pathname: string): string => {
 
 	return "";
 };
-
-export const buildLocalizedReadRoutePath = (
-	pathname: string,
-	readRoutePath: string,
-): string => `${readRoutePrefixFromPathname(pathname)}${readRoutePath}`;

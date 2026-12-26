@@ -32,7 +32,6 @@ type BookExportConfig = {
 	status?: string;
 	author?: { name: string };
 	site?: { url?: string };
-	localization?: { defaultLocale?: string };
 	mechanisms?: ReadonlyArray<{ slug: string }>;
 	exports?: BookExportsConfig;
 };
@@ -129,7 +128,7 @@ export const createBookExportHelpersFromConfig = (
 			slug: bookConfig.slug,
 			author: bookConfig.author?.name,
 			siteUrl: bookConfig.site?.url,
-			language: bookConfig.localization?.defaultLocale,
+			language: "en",
 			version: release?.version || undefined,
 			updatedAt: release?.date || sourceDateEpoch(),
 			draft: bookConfig.status === "draft",

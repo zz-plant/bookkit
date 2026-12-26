@@ -189,11 +189,10 @@ describe("the book's status sets the rules", () => {
 });
 
 describe("cross-file checks", () => {
-	it("errors on two chapters with one slug, but not on a translation", () => {
+	it("errors on two chapters with one slug", () => {
 		writeBook([
 			["chapters/01-c.mdx", chapter("c")],
 			["chapters/02-c.mdx", chapter("c")],
-			["chapters/01-c.es.mdx", chapter("c", "published", "locale: es\n")],
 		]);
 		const result = check();
 		expect(result.ok).toBe(false);

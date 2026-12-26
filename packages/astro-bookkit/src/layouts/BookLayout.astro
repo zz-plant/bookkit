@@ -6,7 +6,6 @@ import "../styles/bookkit.css";
 import SiteHeader from "./book-layout/SiteHeader.astro";
 import MobileCta from "./book-layout/MobileCta.astro";
 import SearchPanel from "./book-layout/SearchPanel.astro";
-import QaPanel from "./book-layout/QaPanel.astro";
 import KeyboardHelp from "./book-layout/KeyboardHelp.astro";
 import ReadingProgressBar from "./book-layout/ReadingProgressBar.astro";
 import {
@@ -22,10 +21,6 @@ const {
 	bookVersion = "draft",
 	bookKey = "book",
 	searchLeadsWith,
-	hasServerRuntime = false,
-	analyticsEndpoint = "/api/analytics.json",
-	exportAnalyticsEndpoint = "/api/export-analytics.json",
-	previewAnalyticsEndpoint = "/api/preview-analytics.json",
 	footerText,
 	bookDescription,
 	metaDescription,
@@ -46,27 +41,8 @@ const {
 	twitterImageAlt,
 	structuredData,
 	robots,
-	aiQaEnabled = true,
-	aiQaProvider,
-	aiQaSamples = [
-		"What does this book cover?",
-		"Which section should I read first?",
-		"What changed in the latest release notes?",
-	],
-	isPreview = false,
-	previewLabel = "Preview",
-	previewTokenHint,
-	previewExpiresAt,
-	versions = [],
-	versionPrefix = "v",
 	versionArchivePath = "/versions",
 	versionArchiveNoindex = true,
-	locales = [],
-	currentLocale,
-	defaultLocale = "en",
-	includeDefaultLocalePrefix = false,
-	localeLabel = "Language",
-	showLocaleNotice = true,
 	enableAuthorTools,
 	renderState: precomputedRenderState,
 } = Astro.props;
@@ -99,35 +75,12 @@ const renderState: BookLayoutRenderState =
 			robots,
 		},
 		requestPathname: Astro.url.pathname,
-		analyticsEndpoint,
-		versionEntries: Array.isArray(versions) ? versions : [],
-		versionPrefix,
+		versionEntries: [],
 		versionArchivePath,
 		versionArchiveNoindex,
-		locales: Array.isArray(locales) ? locales : [],
-		currentLocale,
-		defaultLocale,
-		includeDefaultLocalePrefix,
-		localeLabel,
-		showLocaleNotice,
-		isPreview,
-		previewLabel,
-		previewTokenHint,
-		previewExpiresAt,
 	});
 
 const shouldLoadMermaidRuntime = hasMermaid ?? renderState.hasMermaid;
-// Analytics beacons and Ask call request handlers. A static build has none
-// (`site.runtime`), so unless the caller says the book has a server, pages
-// leave them out instead of shipping features that fail.
-const endpoints = hasServerRuntime
-	? { analyticsEndpoint, exportAnalyticsEndpoint, previewAnalyticsEndpoint }
-	: {
-			analyticsEndpoint: "",
-			exportAnalyticsEndpoint: "",
-			previewAnalyticsEndpoint: "",
-		};
-const qaEnabled = hasServerRuntime && aiQaEnabled;
 ---
 <!doctype html>
 <html lang={renderState.lang}>
@@ -158,10 +111,6 @@ const qaEnabled = hasServerRuntime && aiQaEnabled;
     {renderState.head.resolvedTwitterDescription && <meta name="twitter:description" content={renderState.head.resolvedTwitterDescription} />}
     {renderState.head.resolvedTwitterImage && <meta name="twitter:image" content={renderState.head.resolvedTwitterImage} />}
     {renderState.head.resolvedTwitterImageAlt && <meta name="twitter:image:alt" content={renderState.head.resolvedTwitterImageAlt} />}
-    {renderState.head.hreflangEntries.map((entry) => (
-      <link rel="alternate" hreflang={entry.locale} href={entry.href} />
-    ))}
-    {renderState.head.hreflangDefault && <link rel="alternate" hreflang="x-default" href={renderState.head.hreflangDefault} />}
     {renderState.head.structuredDataScripts.map((entry) => (
       <script type="application/ld+json" set:html={structuredDataJson(entry)} />
     ))}
@@ -170,17 +119,6 @@ const qaEnabled = hasServerRuntime && aiQaEnabled;
     data-book-version={renderState.version.resolvedVersion ?? bookVersion}
     data-analytics-key={bookKey}
     data-search-leads-with={searchLeadsWith}
-    data-analytics-endpoint={endpoints.analyticsEndpoint}
-    data-export-analytics-endpoint={endpoints.exportAnalyticsEndpoint}
-    data-preview-analytics-endpoint={endpoints.previewAnalyticsEndpoint}
-    data-locale={renderState.locale.activeLocale}
-    data-qa-enabled={qaEnabled ? "true" : "false"}
-    data-qa-endpoint={qaEnabled ? "/api/qa.json" : undefined}
-    data-qa-providers={JSON.stringify(aiQaProvider ? [aiQaProvider] : undefined)}
-    data-preview={renderState.preview.isPreview ? "true" : "false"}
-    data-preview-hint={renderState.preview.tokenHint}
-    data-preview-expires={renderState.preview.expiresAt}
-    data-preview-label={renderState.preview.label}
     data-has-mermaid={shouldLoadMermaidRuntime ? "true" : undefined}
   >
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -188,59 +126,14 @@ const qaEnabled = hasServerRuntime && aiQaEnabled;
       <ReadingProgressBar />
       <SiteHeader
         bookTitle={bookTitle}
-        isPreview={renderState.preview.isPreview}
-        previewLabel={renderState.preview.label}
         versionBadgeLabel={renderState.version.currentVersionIsLatest ? null : renderState.version.badgeLabel}
         isReadRoute={renderState.routes.isReadRoute}
         isDownloadsRoute={renderState.routes.isDownloadsRoute}
         isReadDetailRoute={renderState.routes.isReadDetailRoute}
-        hasVersions={renderState.version.hasVersions}
-        localeEntries={renderState.locale.entries}
-        versionEntries={renderState.version.entries}
         currentPath={renderState.routes.requestPathname}
-        sectionPath={renderState.routes.normalizedLocalePath}
-        resolvedVersion={renderState.version.resolvedVersion}
-        versionPrefix={renderState.version.prefix}
-        versionArchivePath={renderState.version.archivePath}
-        activeLocale={renderState.locale.activeLocale}
-        resolvedDefaultLocale={renderState.locale.defaultLocale}
-        includeDefaultLocalePrefix={renderState.locale.includeDefaultLocalePrefix}
-        localeLabel={renderState.locale.label}
-        aiQaEnabled={qaEnabled}
-        enableAuthorTools={enableAuthorTools ?? (renderState.preview.isPreview || import.meta.env.DEV)}
+        sectionPath={renderState.routes.normalizedPath}
+        enableAuthorTools={enableAuthorTools ?? import.meta.env.DEV}
       />
-      {renderState.translationNotice.show && (
-        <div class="translation-notice" role="status">
-          <span class="translation-notice__badge">Translation in progress</span>
-          <span class="translation-notice__text">
-            {renderState.translationNotice.activeLocaleLabel} is {renderState.translationNotice.percentage ?? 0}% complete.
-            Missing sections will fall back to {renderState.translationNotice.defaultLocaleLabel ?? "the default language"}.
-          </span>
-        </div>
-      )}
-      {renderState.preview.isPreview && (
-        <div class="preview-notice" role="status">
-          <span class="preview-notice__badge">Preview access</span>
-          <span class="preview-notice__text">You’re viewing a private preview of this book.</span>
-          {renderState.preview.details.length ? (
-            <span class="preview-notice__meta">{renderState.preview.details.join(" • ")}</span>
-          ) : null}
-        </div>
-      )}
-      {renderState.statusActions.show && (
-        <div class="status-actions" role="status" aria-live="polite">
-          {renderState.version.showVersionHint && (
-            <a class="status-actions__link" href="/release-notes">
-              You’re reading v{renderState.version.resolvedVersion}. See what changed in later releases.
-            </a>
-          )}
-          {renderState.preview.isPreview && (
-            <a class="status-actions__link" href="/downloads">
-              Preview links can expire. Download a copy to keep reading offline.
-            </a>
-          )}
-        </div>
-      )}
       <main id="main-content" class="site-main" tabindex="-1">
         <slot />
       </main>
@@ -252,7 +145,7 @@ const qaEnabled = hasServerRuntime && aiQaEnabled;
             <cite class="site-footer__title">{bookTitle}</cite>
             {renderState.head.author && <span class="site-footer__byline">by {renderState.head.author}</span>}
             {bookDescription && <span class="site-footer__pitch">{bookDescription}</span>}
-            {renderState.routes.normalizedLocalePath !== "/read" && (
+            {renderState.routes.normalizedPath !== "/read" && (
               <a class="site-footer__start" href="/read">Start reading →</a>
             )}
           </p>
@@ -263,16 +156,12 @@ const qaEnabled = hasServerRuntime && aiQaEnabled;
         isReadDetailRoute={renderState.routes.isReadDetailRoute}
       />
       <SearchPanel />
-      {qaEnabled && <QaPanel aiQaSamples={aiQaSamples} />}
       <KeyboardHelp />
     </div>
     <script>
       // Processed by Astro so Vite compiles and bundles it. A `?url` import of a
       // .ts file ships the raw TypeScript, which browsers cannot run.
       import "./book-layout/ui";
-      if (document.body.dataset.analyticsEndpoint) {
-        void import("./book-layout/analytics");
-      }
       if (document.body.dataset.hasMermaid === "true") {
         void import("./book-layout/mermaid");
       }

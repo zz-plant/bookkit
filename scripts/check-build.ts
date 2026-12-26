@@ -6,11 +6,7 @@ import { extractBookStatusFromSource } from "../packages/astro-bookkit/src/valid
 import { listBookDirs, optionalArg, repoRoot } from "./_lib";
 import { formatInspection, inspectBuildOutput } from "./lib/build-output";
 import { exitOnHelp } from "./lib/cli";
-import {
-	extractPdfExportEnabled,
-	extractPreviewAccessEnabled,
-	extractSiteConfig,
-} from "./lib/site-config";
+import { extractPdfExportEnabled } from "./lib/site-config";
 
 /**
  * Verifies each book's `dist/` is deployable: real pages (not preview lockouts),
@@ -62,10 +58,6 @@ for (const book of books) {
 		book,
 		distDir: join(appDir, "dist"),
 		published: status === undefined ? undefined : isReleasedStatus(status),
-		previewAccessOnStaticSite:
-			config !== undefined &&
-			extractPreviewAccessEnabled(config) &&
-			extractSiteConfig(config)?.runtime !== "server",
 		requireChapters: status !== undefined && status !== "draft",
 		pdf: config === undefined || extractPdfExportEnabled(config),
 	});

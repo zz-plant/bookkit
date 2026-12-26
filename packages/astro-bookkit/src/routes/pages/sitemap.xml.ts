@@ -8,5 +8,4 @@ export const GET = createSitemapGetHandler({
 	content: bookEntryPoints.contentModules as BookSitemapContentModules,
 	contentRaw: bookEntryPoints.contentRawModules,
 	defaultLastmod: getReleaseNotes()[0]?.date,
-	defaultLocale: bookConfig.localization?.defaultLocale,
 });

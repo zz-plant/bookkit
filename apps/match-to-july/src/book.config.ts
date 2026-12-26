@@ -19,28 +19,6 @@ export const bookConfig = {
 				"The non-clinical steps between Match Day and a new resident's first loan payment: the training license, the paycheck gap, first-year withholding, RAP, residency forbearance and PSLF, each with its primary source.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: false,
-	},
 	objectives: {
 		readerStart:
 			"A matched medical student between Match Day and July 1, with a residency agreement to sign, a state board to apply to, a move to pay for and federal loans in their grace period.",

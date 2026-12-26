@@ -1,6 +1,5 @@
 ---
 import { readRoutes, readSectionTitles } from "../../../book";
-import { runtimeFeatures } from "../../../seo/config";
 import ToolsPage from "../../../components/ToolsPage.astro";
 import { bookConfig, getVersionEntries } from "../../runtime";
 
@@ -10,11 +9,6 @@ const toolLinks = [
 		description:
 			"Describe a situation and get the closest mechanism and its action.",
 		href: readRoutes.triage,
-	},
-	{
-		title: "Analytics",
-		description: "Views, time on page, drop-off, and reader feedback.",
-		href: readRoutes.analytics,
 	},
 	{
 		title: "Release notes",
@@ -45,5 +39,4 @@ const currentVersion =
   bookKey={bookConfig.slug ?? "book"}
   backHref={readRoutes.root}
   links={toolLinks}
-  {...runtimeFeatures(bookConfig)}
 />

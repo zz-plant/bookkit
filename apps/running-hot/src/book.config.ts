@@ -13,28 +13,6 @@ export const bookConfig = {
 				"Institutions often buy their stability by pushing volatility onto people. Where that heat lands, who absorbs it, and how to cool it down.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"Someone overheated by obligation, and blamed for adapting to systems that offload harm.",

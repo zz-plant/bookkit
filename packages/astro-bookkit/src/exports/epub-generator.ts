@@ -189,7 +189,7 @@ export const createEpubExport = async (
 			: "";
 		return xhtmlDocument({
 			title: item.title,
-			language: entry?.locale ?? language,
+			language,
 			stylesheet: "../styles.css",
 			body: `    <article>
       ${label ? `<p class="eyebrow">${escapeHtml(label)}</p>\n      ` : ""}<h1>${escapeHtml(item.title)}</h1>${content}

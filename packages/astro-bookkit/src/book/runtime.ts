@@ -1,20 +1,11 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	createAnalyticsApiHandlers,
 	createBookExportGetHandler,
 	createChapterExportHandlers,
-	createExportAnalyticsApiHandlers,
-	createFeedbackApiHandlers,
-	createPreviewAnalyticsApiHandlers,
-	createQaApiHandlers,
-	createReleaseAnalyticsApiPostHandler,
-	createReleaseWebhookApiHandlers,
 } from "../app-wrappers";
 import { createBookMcpEndpointFromWorkspace } from "../mcp";
-import { createReleaseEmailEndpoint } from "../releases/endpoint";
 import type { ReleaseModule, ReleaseNote } from "../releases/notes";
-import { requestHandlers } from "../utils/http";
 import {
 	type BookEntrypointModules,
 	createBookEntryPointsFromModules,
@@ -39,15 +30,9 @@ type BookRuntimeConfig = {
 			description?: string;
 		};
 	};
-	localization?: { defaultLocale?: string };
 	mechanisms?: ReadonlyArray<{ slug: string }>;
 	/** The PDF and EPUB downloads. */
 	exports?: BookExportsConfig;
-	features?: {
-		aiQa?: boolean;
-		aiQaProvider?: import("../qa").AiQaProviderConfig;
-		aiQaProviders?: import("../qa").AiQaProviderConfig[];
-	};
 };
 
 export type CreateBookRuntimeOptions = {
@@ -94,33 +79,8 @@ export const createBookRuntime = ({
 		getChapterExportBundle: exportHelpers.getChapterExportBundle,
 		getBookExportLinks: exportHelpers.getBookExportLinks,
 		getChapterExportLinks: exportHelpers.getChapterExportLinks,
-		// Everything but MCP needs a request handler; see `requestHandlers`.
+		// MCP stays: the static manifest and `bookkit dev` tool calls.
 		api: {
-			analytics: requestHandlers(createAnalyticsApiHandlers()),
-			feedback: requestHandlers(createFeedbackApiHandlers()),
-			exportAnalytics: requestHandlers(createExportAnalyticsApiHandlers()),
-			previewAnalytics: requestHandlers(createPreviewAnalyticsApiHandlers()),
-			releaseAnalytics: requestHandlers({
-				POST: createReleaseAnalyticsApiPostHandler(),
-			}),
-			releaseWebhook: requestHandlers(
-				createReleaseWebhookApiHandlers({
-					modules: releaseHelpers.releaseModules,
-					book: { slug: bookConfig.slug, title: bookConfig.title },
-				}),
-			),
-			releaseEmail: requestHandlers(
-				createReleaseEmailEndpoint({
-					modules: releaseHelpers.releaseModules,
-					book: { slug: bookConfig.slug, title: bookConfig.title },
-				}),
-			),
-			qa: requestHandlers(
-				createQaApiHandlers({
-					provider: bookConfig.features?.aiQaProvider,
-					providers: bookConfig.features?.aiQaProviders,
-				}),
-			),
 			createMcpHandlers: (startDir: string) =>
 				createBookMcpEndpointFromWorkspace({
 					startDir,

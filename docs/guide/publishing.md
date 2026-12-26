@@ -32,27 +32,8 @@ The `*.workers.dev` address works at once and is `noindex` (`public/_headers`). 
 
 With no `DEPLOY_BOOKS` the job is skipped; with `DEPLOY_BOOKS` and no token it fails. The token is visible only to the publish step, which runs `--no-build` on what the job's dry run checked. A run for a commit that `main` has moved past publishes nothing. Forks do not inherit the variable, so a fork publishes only what its own `DEPLOY_BOOKS` names.
 
-## Static and server builds
+## What a build serves
 
-With `site.runtime` unset or `"static"`, the build serves the reader site, search, the exports, the sitemap, `robots.txt`, RSS, link-preview images, the MCP manifest (`GET /api/mcp.json`), and the `_headers` rules. Routes that need a request handler (feedback, analytics, the Ask panel, release webhooks and email, MCP tool calls) get no file in `dist/`, so they 404, and pages leave out the feedback widget, the Ask panel and its in-browser models, analytics beacons, and the language and version switchers.
+A build is a static site: the reader site, search, the exports, the sitemap, `robots.txt`, RSS, link-preview images, the MCP manifest (`GET /api/mcp.json`), and the `_headers` rules. Routes that need a request handler get no file in `dist/`, so they 404. The MCP endpoint answers tool calls only under `bookkit dev`; the stdio server (`bun run mcp`) works without a running site.
 
-`previewAccess` cannot protect static files, because Astro prerenders the pages; protect drafts at the edge (for example Cloudflare Access) instead.
-
-## Server runtime
-
-`site.runtime: "server"` runs the `/api/*` routes on demand while pages stay prerendered. It needs an Astro adapter in `astro.config.mjs` (for example `@astrojs/node`); a build without one stops and says so. The bundled `wrangler.jsonc` serves static assets only, so `bookkit deploy` does not run these routes. The build's static assets include the Ask panel's runtime, two WebAssembly files of about 10 MB each under `_astro/`; a reader's browser fetches one of them, and only after agreeing to download the models.
-
-The server reads its environment:
-
-| Variable | Effect |
-| --- | --- |
-| `BOOKKIT_AUTHOR_TOKEN` | Required. 32 or more random characters (`openssl rand -hex 32`), sent as `Authorization: Bearer <token>`. It gates the release webhook and email routes (under `bookkit dev` too), the analytics, feedback, and preview-analytics reads, and MCP `tools/call`; the reads and tool calls are open under `bookkit dev`. Without it these answer 500 and the server log says why; a wrong token gets 401. |
-| `BOOKKIT_DATA_DIR` | Where the server keeps what readers send; see [Where data lives](./concepts.md#where-data-lives). |
-| `BOOKKIT_RELEASE_WEBHOOKS`, `BOOKKIT_RELEASE_EMAIL_TARGETS` | Delivery targets for release notifications, as JSON arrays or comma-separated URLs ([`releases/README.md`](../../packages/astro-bookkit/src/releases/README.md)). |
-| `OPENAI_API_KEY`, `GROQ_API_KEY` | The Ask panel's answers: OpenAI (`gpt-4o-mini`) first, Groq (`llama-3.1-8b-instant`) as the fallback. With neither, `/api/qa.json` answers 503. |
-
-```sh
-curl -X POST -H "Authorization: Bearer $BOOKKIT_AUTHOR_TOKEN" https://<site>/api/release-webhook.json
-```
-
-Reader routes refuse a body over their limit (413) and more requests per minute from one client address than their limit (429); Q&A also caps a server process at 60 questions a minute. Behind a proxy, the adapter must report each reader's address, or every reader shares one limit. On `/read/analytics`, enter the author token once to see what readers sent; the browser keeps it per book and the same panel forgets it.
+Protect drafts at the edge (for example Cloudflare Access): a static build cannot enforce tokens.

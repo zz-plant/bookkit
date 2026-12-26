@@ -1,15 +1,11 @@
 export { escapeHtml } from "../utils/character-references";
 export type { InlineImage } from "../utils/markdown-blocks";
-export type { ExportAnalyticsEvent } from "./analytics";
-export { recordExportEvent } from "./analytics";
 export type { ExportReadingOrderOptions } from "./content-parsing";
 export {
 	buildExportChapters,
 	buildExportParts,
 	parseFrontmatter,
 } from "./content-parsing";
-export type { ExportAnalyticsEndpointOptions } from "./endpoint";
-export { createExportAnalyticsEndpoint } from "./endpoint";
 export { createEpubExport } from "./epub-generator";
 export type {
 	ExportImageFile,

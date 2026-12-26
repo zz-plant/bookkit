@@ -1,8 +1,5 @@
-import {
-	buildLocalizedContentIndex,
-	resolveLocalizedContent,
-} from "../localization/content";
 import type { ReleaseSectionSlug } from "../releases/notes";
+import { contentEntries } from "../utils/content-index";
 import { readRoutes, readSectionTitles } from "./read-routes";
 
 export type ReadHubSectionKey = ReleaseSectionSlug | "overview";
@@ -88,7 +85,6 @@ export type ReadHubSection = {
 	description: string;
 	href: string;
 	count: number;
-	completeness?: number | null;
 	latestChange?: ReadHubLatestChange;
 };
 
@@ -104,7 +100,6 @@ export type ReadHubConfig = {
 
 export type ReadHubSectionStats = {
 	count: number;
-	completeness?: number | null;
 };
 
 export type ReadHubSectionStatsMap = {
@@ -117,13 +112,10 @@ export type ReadHubSectionStatsMap = {
 
 export type ReadHubContentSectionKey = keyof ReadHubSectionStatsMap;
 
-type LocalizedContentFrontmatter = {
-	slug?: string;
-	locale?: string;
-};
+type ReadHubContentFrontmatter = Record<string, unknown>;
 
 export type ReadHubContentModule = {
-	frontmatter?: LocalizedContentFrontmatter;
+	frontmatter?: ReadHubContentFrontmatter;
 };
 
 export type ReadHubContentModuleGroups<
@@ -132,21 +124,18 @@ export type ReadHubContentModuleGroups<
 	[K in ReadHubContentSectionKey]: Record<string, TModule>;
 };
 
-export type ReadHubLocalizedSectionEntry<
+export type ReadHubSectionEntry<
 	TModule extends ReadHubContentModule = ReadHubContentModule,
 > = {
 	slug: string;
 	module: TModule;
-	locale: string;
-	isFallback: boolean;
 };
 
 export type ReadHubSectionSummary<
 	TModule extends ReadHubContentModule = ReadHubContentModule,
 > = {
 	count: number;
-	completeness: number | null;
-	entries: ReadHubLocalizedSectionEntry<TModule>[];
+	entries: ReadHubSectionEntry<TModule>[];
 };
 
 export type ReadHubSectionSummaryMap<
@@ -169,29 +158,18 @@ const READ_HUB_CONTENT_SECTION_KEYS = [
 	"examples",
 ] as const satisfies ReadHubContentSectionKey[];
 
-export const createLocalizedReadHubSectionSummaries = <
+export const createReadHubSectionSummaries = <
 	TGroups extends ReadHubContentModuleGroups,
 >(
 	groups: TGroups,
-	options: {
-		locale?: string;
-		defaultLocale?: string;
-	} = {},
 ): ReadHubSectionSummaryMap<TGroups> => {
 	const summaries = {} as ReadHubSectionSummaryMap<TGroups>;
 
 	for (const sectionKey of READ_HUB_CONTENT_SECTION_KEYS) {
-		const resolved = resolveLocalizedContent(
-			buildLocalizedContentIndex(groups[sectionKey], {
-				defaultLocale: options.defaultLocale,
-			}),
-			{ locale: options.locale },
-		);
-
+		const entries = contentEntries(groups[sectionKey]);
 		summaries[sectionKey] = {
-			count: resolved.entries.length,
-			completeness: resolved.completeness,
-			entries: resolved.entries,
+			count: entries.length,
+			entries,
 		} as ReadHubSectionSummaryMap<TGroups>[typeof sectionKey];
 	}
 
@@ -219,7 +197,6 @@ export const createDefaultReadHubSections = (
 		description: "The full argument, read in order.",
 		href: readRoutes.chapters,
 		count: stats.chapters.count,
-		completeness: stats.chapters.completeness ?? null,
 		sectionKey: "chapters",
 		latestChange: latestChanges.chapters,
 	},
@@ -228,7 +205,6 @@ export const createDefaultReadHubSections = (
 		description: "Named patterns and how to recognize them.",
 		href: readRoutes.mechanisms,
 		count: stats.mechanisms.count,
-		completeness: stats.mechanisms.completeness ?? null,
 		sectionKey: "mechanisms",
 		latestChange: latestChanges.mechanisms,
 	},
@@ -237,7 +213,6 @@ export const createDefaultReadHubSections = (
 		description: "Actions that take ten minutes or less.",
 		href: readRoutes.toolkit,
 		count: stats.toolkit.count,
-		completeness: stats.toolkit.completeness ?? null,
 		sectionKey: "toolkit",
 		latestChange: latestChanges.toolkit,
 	},
@@ -246,7 +221,6 @@ export const createDefaultReadHubSections = (
 		description: "Definitions of the terms the book uses.",
 		href: readRoutes.glossary,
 		count: stats.glossary.count,
-		completeness: stats.glossary.completeness ?? null,
 		sectionKey: "glossary",
 		latestChange: latestChanges.glossary,
 	},
@@ -255,7 +229,6 @@ export const createDefaultReadHubSections = (
 		description: "Worked cases for each mechanism.",
 		href: readRoutes.examples,
 		count: stats.examples.count,
-		completeness: stats.examples.completeness ?? null,
 		sectionKey: "examples",
 		latestChange: latestChanges.examples,
 	},

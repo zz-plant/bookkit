@@ -14,28 +14,6 @@ export const bookConfig = {
 				"A runbook for on-call engineers: classify the alert, pick a safe first action, escalate to the right owner, and verify recovery.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"A lone on-call engineer with a pager alert and no clear first move.",

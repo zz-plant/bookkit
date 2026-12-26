@@ -34,10 +34,10 @@ The rules `bookkit check`, `validate`, `check:build`, `check:runbooks`, and `che
 `bun run check:build` inspects each built `dist/`, and deploy and CI run it after every build:
 
 - the home page, 404 page, `robots.txt`, sitemap, search index, release-notes feed, and `exports/book.epub` exist, and `exports/book.pdf` unless `exports.pdf` is `false`;
-- no page rendered as a preview lockout, and preview access refused on a static build;
+- no page rendered as a lockout page;
 - a published or stable book is indexable; any other book is `noindex`; any book but a draft has at least one chapter page;
 - canonical links, `robots.txt`, and the sitemap name one host; every sitemap URL is a built page whose canonical is that URL, and every search result lands on a built page and heading;
-- author tools (`/read/analytics`, `/read/tools`, `/new-book`) are `noindex`;
+- author tools (`/read/tools`, `/new-book`) are `noindex`;
 - every page's link-preview image exists (an SVG-only image is a warning); no client code ships as raw TypeScript; every `.json` file parses;
 - every PDF and EPUB in `dist/exports/` passes the engine's structural checks: no PDF link points at a destination the PDF lacks, no export link uses a scheme the link rule refuses, and no EPUB page holds an element or attribute the allowlist refuses.
 

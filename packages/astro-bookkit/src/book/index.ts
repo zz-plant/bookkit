@@ -6,10 +6,7 @@ export {
 } from "./app-helpers";
 export type { BookAppShims } from "./app-shims";
 export { createBookAppShims } from "./app-shims";
-export {
-	buildLocalizedReadRoutePath,
-	readRoutePrefixFromPathname,
-} from "./breadcrumbs";
+export { readRoutePrefixFromPathname } from "./breadcrumbs";
 export type { ChapterPageCopy } from "./chapter-copy";
 export {
 	chapterPositionLabel,
@@ -79,11 +76,9 @@ export { defaultBookHomeCopy, resolveBookHomeCopy } from "./home-copy";
 export type {
 	BookLayoutConfig,
 	BookLayoutOptions,
-	BookLayoutPreviewDisplayState,
 	BookLayoutRenderState,
 	BookLayoutRouteState,
 	BookLayoutState,
-	BookLayoutTranslationNoticeState,
 	BookLayoutVersionDisplayState,
 	CreateBookLayoutRenderStateOptions,
 } from "./layout";
@@ -110,10 +105,10 @@ export type {
 	ReadHubIntroConfig,
 	ReadHubLatestChange,
 	ReadHubLatestChangeMap,
-	ReadHubLocalizedSectionEntry,
 	ReadHubQuickStartCard,
 	ReadHubReleaseFilterLabels,
 	ReadHubSection,
+	ReadHubSectionEntry,
 	ReadHubSectionKey,
 	ReadHubSectionStats,
 	ReadHubSectionStatsMap,
@@ -125,7 +120,7 @@ export type {
 } from "./read-hub";
 export {
 	createDefaultReadHubSections,
-	createLocalizedReadHubSectionSummaries,
+	createReadHubSectionSummaries,
 } from "./read-hub";
 export type { ReadHubFirstChapter } from "./read-hub-config";
 export {
@@ -135,8 +130,6 @@ export {
 } from "./read-hub-config";
 export type { ReadIndexKey } from "./read-routes";
 export {
-	buildTranslationLede,
-	formatTranslationCompleteness,
 	MENU_READ_SECTIONS,
 	readItemPath,
 	readRoutes,

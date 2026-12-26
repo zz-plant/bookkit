@@ -1,16 +1,15 @@
 ---
 import BaseLayout from "../../../BaseLayout.astro";
 import {
-	buildLocalizedContentIndex,
-	resolveLocalizedContent,
-	resolveLocalizedModule,
-} from "../../../../localization";
+	contentEntries,
+	contentModuleBySlug,
+	contentSlugs,
+} from "../../../../utils/content-index";
 import { bookEntryPoints, bookConfig } from "../../../runtime";
 import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
-import { getReadPageBreadcrumbCopy } from "../../../read-copy";
+import { readPageBreadcrumbCopy } from "../../../read-copy";
 import {
 	actionLinksForMechanisms,
-	buildLocalizedReadRoutePath,
 	mechanismTitle,
 	readItemPath,
 	readRoutes,
@@ -21,28 +20,16 @@ import { pageFactsForModule } from "../../../../markdown/pageFacts";
 
 export async function getStaticPaths() {
 	const modules = bookEntryPoints.contentModules.examples;
-	const localizedIndex = buildLocalizedContentIndex(modules, {
-		defaultLocale: "en",
-	});
-
-	return localizedIndex.slugs.map((slug) => ({
+	return contentSlugs(modules).map((slug) => ({
 		params: { slug },
 	}));
 }
 
 const modules = bookEntryPoints.contentModules.examples;
-const localizedIndex = buildLocalizedContentIndex(modules, {
-	defaultLocale: "en",
-});
-const { missingSlugs } = resolveLocalizedContent(localizedIndex, {
-	locale: Astro.locals?.locale,
-});
 const slugParam = Array.isArray(Astro.params.slug)
 	? Astro.params.slug.join("/")
 	: (Astro.params.slug ?? "");
-const module = resolveLocalizedModule(localizedIndex, slugParam, {
-	locale: Astro.locals?.locale,
-});
+const module = contentModuleBySlug(modules, slugParam);
 
 if (!module) {
 	throw new Error(`Missing example for slug: ${slugParam}`);
@@ -58,38 +45,20 @@ const metaDescription = firstMetaDescription(
 	)?.excerpt,
 );
 // Examples are keyed by file name; their frontmatter has no slug.
-const isFallback = missingSlugs.includes(slugParam);
 // Readers see the mechanism's name, and the actions for it.
-const { entries: mechanismEntries } = resolveLocalizedContent(
-	buildLocalizedContentIndex(bookEntryPoints.contentModules.mechanisms, {
-		defaultLocale: "en",
-	}),
-	{ locale: Astro.locals?.locale },
+const mechanismEntries = contentEntries(
+	bookEntryPoints.contentModules.mechanisms,
 );
-const { entries: toolkitEntries } = resolveLocalizedContent(
-	buildLocalizedContentIndex(bookEntryPoints.contentModules.toolkit, {
-		defaultLocale: "en",
-	}),
-	{ locale: Astro.locals?.locale },
-);
+const toolkitEntries = contentEntries(bookEntryPoints.contentModules.toolkit);
 const mechanismName = mechanismTitle(frontmatter.mechanism, mechanismEntries);
 const mechanismActions = actionLinksForMechanisms(
 	[frontmatter.mechanism],
 	toolkitEntries,
 );
-const requestPath = Astro.url.pathname;
-const localizedReadRootPath = buildLocalizedReadRoutePath(
-	requestPath,
-	readRoutes.root,
-);
-const localizedSectionPath = buildLocalizedReadRoutePath(
-	requestPath,
-	readRoutes.examples,
-);
-const breadcrumbCopy = getReadPageBreadcrumbCopy(Astro.locals?.locale);
+const breadcrumbCopy = readPageBreadcrumbCopy;
 const breadcrumbItems = [
-	{ name: breadcrumbCopy.readingHub, href: localizedReadRootPath },
-	{ name: breadcrumbCopy.examples, href: localizedSectionPath },
+	{ name: breadcrumbCopy.readingHub, href: readRoutes.root },
+	{ name: breadcrumbCopy.examples, href: readRoutes.examples },
 	{ name: frontmatter.title },
 ];
 const breadcrumbStructuredData = createBreadcrumbListStructuredDataFromTrail(
@@ -103,7 +72,7 @@ const breadcrumbStructuredData = createBreadcrumbListStructuredDataFromTrail(
   structuredData={[breadcrumbStructuredData]}
 >
   <Breadcrumbs items={breadcrumbItems} ariaLabel={breadcrumbCopy.ariaLabel} />
-  <div class="eyebrow">Example{isFallback ? " · not yet translated" : ""}</div>
+  <div class="eyebrow">Example</div>
   <h1 id={slugParam.replaceAll("/", "-")}>{frontmatter.title}</h1>
   <p class="lede">
     <a href={readItemPath("mechanisms", frontmatter.mechanism)}>{mechanismName}</a>

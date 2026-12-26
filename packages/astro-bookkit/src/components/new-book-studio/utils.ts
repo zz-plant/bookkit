@@ -5,7 +5,6 @@ export type StudioValues = {
 	audience: string;
 	mechanisms: string[];
 	chapters: string[];
-	locales: string[];
 	siteUrl: string;
 	domains: string[];
 	defaultMetaDescription: string;
@@ -59,9 +58,6 @@ export const normalizeInput = (formData: FormData): StudioValues => {
 			String(formData.get("audience") || "").trim() || "General readers",
 		mechanisms: toLines(String(formData.get("mechanisms") || "")).map(toSlug),
 		chapters: toLines(String(formData.get("chapters") || "")).map(toSlug),
-		locales: toLines(String(formData.get("locales") || "")).map((locale) =>
-			locale.toLowerCase(),
-		),
 		siteUrl: normalizeSiteUrl(String(formData.get("siteUrl") || ""), bookKey),
 		domains: toLines(String(formData.get("domains") || "")),
 		defaultMetaDescription:
@@ -84,30 +80,13 @@ export const normalizeInput = (formData: FormData): StudioValues => {
 export const buildConfig = ({
 	bookKey,
 	bookTitle,
-	locales,
 	siteUrl,
 	domains,
 	defaultMetaDescription,
 	defaultOgImage,
 	indexable,
-}: StudioValues) => {
-	const localeObjects = locales.length
-		? locales.map((locale, index) => ({
-				code: locale,
-				label: locale.toUpperCase(),
-				isDefault: index === 0,
-			}))
-		: [{ code: "en", label: "English", isDefault: true }];
-	const defaultLocale =
-		localeObjects.find((locale) => locale.isDefault)?.code ?? "en";
-	const localeText = localeObjects
-		.map(
-			(locale) =>
-				`      { code: "${locale.code}", label: "${locale.label}", isDefault: ${locale.isDefault}, completeness: ${locale.isDefault ? 1 : 0.5} },`,
-		)
-		.join("\n");
-	return `export const bookConfig = {\n  slug: "${bookKey}",\n  title: "${bookTitle}",\n  status: "draft",\n  site: {\n    url: ${JSON.stringify(siteUrl)},\n    domains: ${JSON.stringify(domains)},\n    enforceHttps: true,\n    indexable: ${indexable},\n    defaultMeta: {\n      description: ${JSON.stringify(defaultMetaDescription)},\n      ogImage: ${JSON.stringify(defaultOgImage)},\n    },\n  },\n  localization: {\n    defaultLocale: "${defaultLocale}",\n    includeDefaultPrefix: false,\n    label: "Language",\n    locales: [\n${localeText}\n    ],\n  },\n} as const;\n\nexport default bookConfig;`;
-};
+}: StudioValues) =>
+	`export const bookConfig = {\n  slug: "${bookKey}",\n  title: "${bookTitle}",\n  status: "draft",\n  site: {\n    url: ${JSON.stringify(siteUrl)},\n    domains: ${JSON.stringify(domains)},\n    enforceHttps: true,\n    indexable: ${indexable},\n    defaultMeta: {\n      description: ${JSON.stringify(defaultMetaDescription)},\n      ogImage: ${JSON.stringify(defaultOgImage)},\n    },\n  },\n} as const;\n\nexport default bookConfig;`;
 
 export const buildSeoStarter = ({
 	ogSiteName,
@@ -145,7 +124,6 @@ export const buildBrief = ({
 	audience,
 	chapters,
 	mechanisms,
-	locales,
 }: StudioValues) =>
 	[
 		`Title: ${bookTitle}`,
@@ -153,7 +131,6 @@ export const buildBrief = ({
 		`Audience: ${audience}`,
 		`Chapter ideas: ${chapters.length ? chapters.join(", ") : "(to be defined)"}`,
 		`Topic tags: ${mechanisms.length ? mechanisms.join(", ") : "(to be defined)"}`,
-		`Languages: ${locales.length ? locales.join(", ") : "en"}`,
 	].join("\n");
 
 export const buildChecklist = ({
@@ -179,7 +156,6 @@ export const buildPayload = (values: StudioValues) => ({
 		title: values.bookTitle,
 		promise: values.promise,
 		audience: values.audience,
-		locales: values.locales.length ? values.locales : ["en"],
 	},
 	seo: {
 		siteUrl: values.siteUrl,

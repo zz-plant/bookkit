@@ -1,4 +1,3 @@
-import { normalizeLocaleCode } from "../localization/content";
 import type { SearchContentSource } from "./index";
 
 type BookSearchModuleMap = {
@@ -8,13 +7,6 @@ type BookSearchModuleMap = {
 	glossary: Record<string, string>;
 	examples: Record<string, string>;
 };
-
-type LocalizedSearchOptions = {
-	locale?: string;
-	defaultLocale?: string;
-};
-
-const LOCALE_FRONTMATTER_PATTERN = /\nlocale:\s*([^\n]+)\n/;
 
 const defaultBookSearchSources = [
 	{
@@ -54,25 +46,6 @@ const defaultBookSearchSources = [
 	},
 ] as const;
 
-const getLocaleForModule = (raw: string): string | undefined => {
-	const match = raw.match(LOCALE_FRONTMATTER_PATTERN);
-	const normalized = normalizeLocaleCode(match?.[1]);
-	return normalized ?? undefined;
-};
-
-const shouldIncludeModule = (
-	raw: string,
-	requestedLocale: string | null,
-	defaultLocale: string,
-): boolean => {
-	if (!requestedLocale) return true;
-
-	const moduleLocale = getLocaleForModule(raw);
-	return moduleLocale
-		? moduleLocale === requestedLocale
-		: requestedLocale === defaultLocale;
-};
-
 export const createBookSearchSources = (
 	modules: BookSearchModuleMap,
 ): SearchContentSource[] => {
@@ -82,21 +55,4 @@ export const createBookSearchSources = (
 	}));
 };
 
-export const createLocalizedSearchSources = (
-	modules: BookSearchModuleMap,
-	options: LocalizedSearchOptions,
-): SearchContentSource[] => {
-	const defaultLocale = normalizeLocaleCode(options.defaultLocale) ?? "default";
-	const requestedLocale = normalizeLocaleCode(options.locale);
-
-	return defaultBookSearchSources.map((source) => ({
-		...source,
-		modules: Object.fromEntries(
-			Object.entries(modules[source.type]).filter(([, raw]) =>
-				shouldIncludeModule(raw, requestedLocale, defaultLocale),
-			),
-		),
-	}));
-};
-
-export type { BookSearchModuleMap, LocalizedSearchOptions };
+export type { BookSearchModuleMap };

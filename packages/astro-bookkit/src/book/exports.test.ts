@@ -32,13 +32,6 @@ title: Overview
 ## Ownership
 
 Every alert needs one named owner.`,
-		"../content/book/chapters/00-overview.fr.mdx": `---
-slug: overview
-title: Vue d'ensemble
-locale: fr
----
-
-## Responsabilité`,
 		"../content/book/chapters/10-next.mdx": `---
 slug: next-steps
 title: Next steps
@@ -156,7 +149,7 @@ const createRuntime = (
 			status: "draft",
 			author: { name: "Ada Example" },
 			site: { url: "https://drill.example" },
-			localization: { defaultLocale: "en-GB" },
+
 			// The author's order, not the alphabet: triage comes first.
 			mechanisms: [{ slug: "triage" }, { slug: "escalation" }],
 			exports: options.exports,
@@ -367,7 +360,7 @@ describe("book exports", () => {
 		expect(first.modified).toBe("2024-09-15T00:00:00Z");
 		expect(first.date).toBe("2024-09-15");
 		expect(first.creator).toBe("Ada Example");
-		expect(first.language).toBe("en-GB");
+		expect(first.language).toBe("en");
 
 		const outline = await readOutline(await bookPdf(createRuntime()));
 		expect(outline.info).toEqual({

@@ -3,7 +3,6 @@ import BookLayout from "../layouts/BookLayout.astro";
 import { createBookLayoutRenderState } from "../book/layout";
 import { readRoutes } from "../book/read-routes";
 import { formatReleaseDate, type ReleaseNote } from "../releases/notes";
-import type { BookVersionEntry } from "../releases/versions";
 
 export type Props = {
 	title: string;
@@ -11,14 +10,10 @@ export type Props = {
 	author?: import("../seo/structured-data").BookAuthor;
 	bookVersion: string;
 	bookKey?: string;
-	versions?: BookVersionEntry[];
-	versionPrefix?: string;
-	versionArchivePath?: string;
 	rssUrl: string;
 	releases: ReleaseNote[];
 	description?: string;
 	subscribeLabel?: string;
-	subscribeAnalyticsUrl?: string | null;
 	siteUrl?: string;
 	metaDescription?: string;
 	ogImage?: string;
@@ -33,10 +28,6 @@ export type Props = {
 	canonicalPath?: string;
 	canonicalUrl?: string;
 	robots?: string;
-	/** `site.runtime === "server"`; see `runtimeFeatures`. Default false. */
-	hasServerRuntime?: boolean;
-	/** Ask the book, when the runtime has its endpoint. Default false. */
-	aiQaEnabled?: boolean;
 };
 
 const {
@@ -45,14 +36,10 @@ const {
 	author,
 	bookVersion,
 	bookKey = "book",
-	versions = [],
-	versionPrefix = "v",
-	versionArchivePath = "/versions",
 	rssUrl,
 	releases,
 	description = "What changed in each version of the book, newest first.",
 	subscribeLabel = "RSS feed",
-	subscribeAnalyticsUrl = "/api/release-analytics.json",
 	siteUrl,
 	metaDescription,
 	ogImage,
@@ -67,12 +54,7 @@ const {
 	canonicalPath,
 	canonicalUrl,
 	robots,
-	hasServerRuntime = false,
-	aiQaEnabled = false,
 } = Astro.props;
-
-// Counting RSS clicks needs the release-analytics handler.
-const subscribeUrl = hasServerRuntime ? subscribeAnalyticsUrl : null;
 
 const renderState = createBookLayoutRenderState({
 	title,
@@ -96,14 +78,7 @@ const renderState = createBookLayoutRenderState({
 		robots,
 	},
 	requestPathname: Astro.url.pathname,
-	versionEntries: versions,
-	versionPrefix,
-	versionArchivePath,
-	locales: [],
-	defaultLocale: "en",
-	includeDefaultLocalePrefix: false,
-	localeLabel: "Language",
-	isPreview: false,
+	versionEntries: [],
 });
 ---
 <BookLayout
@@ -111,11 +86,6 @@ const renderState = createBookLayoutRenderState({
   bookTitle={bookTitle}
   bookVersion={bookVersion}
   bookKey={bookKey}
-  hasServerRuntime={hasServerRuntime}
-  aiQaEnabled={aiQaEnabled}
-  versions={versions}
-  versionPrefix={versionPrefix}
-  versionArchivePath={versionArchivePath}
   siteUrl={siteUrl}
   metaDescription={metaDescription}
   ogImage={ogImage}
@@ -199,23 +169,8 @@ const renderState = createBookLayoutRenderState({
       );
     })}
   </div>
-  {(subscribeUrl || releases.length > 0) && (
-    <script define:vars={{ subscribeAnalyticsUrl: subscribeUrl, bookKey }}>
-      const subscribeButton = document.querySelector("[data-release-subscribe]");
-      subscribeButton?.addEventListener("click", () => {
-        if (!subscribeAnalyticsUrl) return;
-        const payload = JSON.stringify({ event: "rss_subscribe_click" });
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon(subscribeAnalyticsUrl, payload);
-        } else {
-          fetch(subscribeAnalyticsUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: payload,
-          });
-        }
-      });
-
+  {releases.length > 0 && (
+    <script define:vars={{ bookKey }}>
       const filterButton = document.querySelector("[data-release-filter]");
       const visitNote = document.querySelector("[data-release-visit-note]");
       const cards = Array.from(document.querySelectorAll("[data-release-date]"));

@@ -2,7 +2,6 @@ export const readRoutes = {
 	root: "/read",
 	overview: "/read/overview",
 	tools: "/read/tools",
-	analytics: "/read/analytics",
 	triage: "/read/triage",
 	chapters: "/read/chapters",
 	mechanisms: "/read/mechanisms",
@@ -34,7 +33,6 @@ export const readSectionTitles = {
 	glossary: "Glossary",
 	examples: "Examples",
 	tools: "Author tools",
-	analytics: "Analytics",
 	triage: "Match what’s happening",
 } as const satisfies Record<keyof typeof readRoutes, string>;
 
@@ -49,9 +47,8 @@ export const MENU_READ_SECTIONS = [
 ] as const satisfies ReadonlyArray<keyof typeof readRoutes>;
 
 /**
- * The read section `path` is in (a path without its locale or version
- * prefix): the section whose route it is or is under, the hub for any other
- * read page, and null outside /read.
+ * The read section `path` is in: the section whose route it is or is under,
+ * the hub for any other read page, and null outside /read.
  */
 export const readSectionOfPath = (
 	path: string,
@@ -94,25 +91,3 @@ export const readSectionPath = (section: ReadIndexKey): string =>
 
 export const readItemPath = (section: ReadIndexKey, slug: string): string =>
 	`${readRoutes[section]}/${slug}`;
-
-export const buildTranslationLede = (
-	base: string,
-	completeness: number | null,
-): string => {
-	if (typeof completeness !== "number" || completeness >= 1) {
-		return base;
-	}
-
-	const percent = Math.round(completeness * 100);
-	return `${base} ${percent}% translated so far.`;
-};
-
-export const formatTranslationCompleteness = (
-	completeness: number | null,
-): string | null => {
-	if (typeof completeness !== "number" || completeness >= 1) {
-		return null;
-	}
-
-	return `${Math.round(completeness * 100)}% translated`;
-};

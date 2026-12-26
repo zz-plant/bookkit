@@ -1,23 +1,8 @@
-export type {
-	ReaderAnalyticsEndpointOptions,
-	ReaderAnalyticsEvent,
-} from "./analytics";
-export {
-	createReaderAnalyticsEndpoint,
-	getReaderAnalyticsLogPath,
-	recordReaderAnalyticsEvent,
-} from "./analytics";
 export {
 	buildReleaseNotesPageProps,
 	buildVersionArchivePageProps,
-	createAnalyticsApiHandlers,
 	createBookExportGetHandler,
 	createChapterExportHandlers,
-	createExportAnalyticsApiHandlers,
-	createFeedbackApiHandlers,
-	createPreviewAnalyticsApiHandlers,
-	createReleaseAnalyticsApiPostHandler,
-	createReleaseWebhookApiHandlers,
 	createSearchIndexGetHandler,
 	createSitemapGetHandler,
 } from "./app-wrappers";
@@ -36,11 +21,9 @@ export type {
 	BookHomeCopy,
 	BookLayoutConfig,
 	BookLayoutOptions,
-	BookLayoutPreviewDisplayState,
 	BookLayoutRenderState,
 	BookLayoutRouteState,
 	BookLayoutState,
-	BookLayoutTranslationNoticeState,
 	BookLayoutVersionDisplayState,
 	BookMechanismsIndexConfig,
 	BookMiddlewareOptions,
@@ -70,10 +53,10 @@ export type {
 	ReadHubIntroConfig,
 	ReadHubLatestChange,
 	ReadHubLatestChangeMap,
-	ReadHubLocalizedSectionEntry,
 	ReadHubQuickStartCard,
 	ReadHubReleaseFilterLabels,
 	ReadHubSection,
+	ReadHubSectionEntry,
 	ReadHubSectionKey,
 	ReadHubSectionStats,
 	ReadHubSectionStatsMap,
@@ -88,8 +71,6 @@ export type {
 } from "./book";
 export {
 	actionLinksForMechanisms,
-	buildLocalizedReadRoutePath,
-	buildTranslationLede,
 	chapterLinksForMechanism,
 	chapterLinksInReadingOrder,
 	chapterPositionLabel,
@@ -106,7 +87,7 @@ export {
 	createBookVersionEntriesFromReleaseModules,
 	createChapterExportSlugs,
 	createDefaultReadHubSections,
-	createLocalizedReadHubSectionSummaries,
+	createReadHubSectionSummaries,
 	createReleaseNoteHelpers,
 	createReleaseNotesFromModules,
 	defaultBookHomeCopy,
@@ -116,7 +97,6 @@ export {
 	draftCopy,
 	exampleLinksForMechanisms,
 	firstChapterCard,
-	formatTranslationCompleteness,
 	getOgImageForPath,
 	MENU_READ_SECTIONS,
 	mechanismLinksForTerm,
@@ -142,19 +122,9 @@ export {
 	type GraphNode,
 	type ReadingPathway,
 } from "./book/graph";
-export { cosineSimilarity, topKByScore } from "./embeddings";
-export type {
-	EmbeddingEngine,
-	EmbeddingEngineState,
-} from "./embeddings/engine";
-export { createEmbeddingEngine } from "./embeddings/engine";
-export type { EmbeddingStore } from "./embeddings/store";
-export { createEmbeddingStore } from "./embeddings/store";
 export type {
 	BookExportHelperOptions,
 	BookExportInfo,
-	ExportAnalyticsEndpointOptions,
-	ExportAnalyticsEvent,
 	ExportBundle,
 	ExportEntry,
 	ExportEntryKind,
@@ -173,20 +143,13 @@ export {
 	buildExportParts,
 	createBookExportHelpers,
 	createEpubExport,
-	createExportAnalyticsEndpoint,
 	createExportResponse,
 	createPdfExport,
 	escapeHtml,
 	estimateExportBytes,
 	formatBytes,
 	formatExportUpdatedDate,
-	recordExportEvent,
 } from "./exports";
-export type {
-	FeedbackEndpointOptions,
-	FeedbackEvent,
-} from "./feedback/endpoint";
-export { createFeedbackEndpoint } from "./feedback/endpoint";
 export {
 	defaultFrames,
 	frameFrontDoor,
@@ -202,23 +165,6 @@ export {
 	type BookkitIntegrationOptions,
 	bookkit,
 } from "./integration";
-export type {
-	LocaleEntry,
-	LocaleMiddlewareOptions,
-	LocaleRoutingOptions,
-} from "./localization";
-export {
-	buildLocalePath,
-	buildLocalizedContentIndex,
-	calculateLocaleCompleteness,
-	createLocaleRoutingMiddleware,
-	createLocalizedContentList,
-	formatLocaleLabel,
-	mergeLocaleCompleteness,
-	normalizeLocaleCode,
-	resolveLocaleConfig,
-	stripLocaleFromPath,
-} from "./localization";
 export { rehypeBookkitHeadingIds } from "./markdown/headingIds";
 export {
 	extractPageFacts,
@@ -240,29 +186,6 @@ export {
 	findWorkspaceRoot,
 	GUIDE_GOVERNANCE_FILE_RESOURCES,
 } from "./mcp";
-export type {
-	PreviewAccessConfig,
-	PreviewAccessMiddlewareOptions,
-	PreviewAccessState,
-	PreviewAccessStatus,
-	PreviewAnalyticsEndpointOptions,
-	PreviewAnalyticsEvent,
-	PreviewLinkBuildOptions,
-	PreviewLinkStatus,
-	PreviewTokenRecord,
-} from "./preview";
-export {
-	buildPreviewLink,
-	createPreviewAccessMiddleware,
-	createPreviewAnalyticsEndpoint,
-	createPreviewLinks,
-	getPreviewAnalyticsLogPath,
-	getPreviewContext,
-	getPreviewTokenHint,
-	recordPreviewEvent,
-	resolvePreviewLinks,
-	resolvePreviewToken,
-} from "./preview";
 export type {
 	BuildProposalBundleOptions,
 	ConfigDraft,
@@ -287,28 +210,6 @@ export {
 	proposeConfigDraft,
 	toolFrontmatter,
 } from "./proposals";
-export type { AiQaProviderConfig, QaRequest, QaResponse, QaTurn } from "./qa";
-export { createQaApiHandlers, filterEntriesToReadingWindow } from "./qa";
-export type { ReleaseEvent } from "./releases/analytics";
-export { recordReleaseEvent } from "./releases/analytics";
-export type {
-	ReleaseEmailPayload,
-	ReleaseEmailResult,
-	ReleaseEmailTarget,
-} from "./releases/email";
-export {
-	buildReleaseEmailPayload,
-	parseReleaseEmailTargets,
-	sendReleaseEmailHooks,
-} from "./releases/email";
-export type { ReleaseEndpointOptions } from "./releases/endpoint";
-export {
-	createReleaseEmailEndpoint,
-	createReleaseNotesRssEndpoint,
-	createReleaseWebhookEndpoint,
-} from "./releases/endpoint";
-export type { VersionRoutingOptions } from "./releases/middleware";
-export { createVersionRoutingMiddleware } from "./releases/middleware";
 export type {
 	ReleaseModule,
 	ReleaseNote,
@@ -327,23 +228,9 @@ export {
 } from "./releases/rss";
 export type { BookVersionEntry } from "./releases/versions";
 export {
-	buildVersionPath,
 	createVersionEntries,
-	extractVersionFromPath,
-	stripVersionFromPath,
+	versionHref,
 } from "./releases/versions";
-export type {
-	ReleaseWebhookPayload,
-	ReleaseWebhookResult,
-	ReleaseWebhookTarget,
-} from "./releases/webhooks";
-export {
-	buildReleaseWebhookPayload,
-	parseReleaseWebhookTargets,
-	sendReleaseWebhooks,
-} from "./releases/webhooks";
-export type { RerankEngine, RerankResult } from "./rerank";
-export { createRerankEngine } from "./rerank";
 export {
 	type AuthoredFrontmatter,
 	type ChapterFrontmatter,
@@ -364,18 +251,9 @@ export {
 } from "./schemas";
 export type { SearchContentSource, SearchEntry } from "./search";
 export { buildSearchEntries, createSearchIndexResponse } from "./search";
-export {
-	createBookSearchIndexEndpoint,
-	createLocalizedSearchIndexEndpoint,
-} from "./search/endpoint";
-export type {
-	BookSearchModuleMap,
-	LocalizedSearchOptions,
-} from "./search/sources";
-export {
-	createBookSearchSources,
-	createLocalizedSearchSources,
-} from "./search/sources";
+export { createBookSearchIndexEndpoint } from "./search/endpoint";
+export type { BookSearchModuleMap } from "./search/sources";
+export { createBookSearchSources } from "./search/sources";
 export type {
 	BookRobotsOptions,
 	BookSitemapContentModules,
@@ -395,10 +273,8 @@ export type {
 } from "./seo/config";
 export {
 	buildSeoProps,
-	hasServerRuntime,
 	resolveBookSite,
 	resolveSiteUrl,
-	runtimeFeatures,
 } from "./seo/config";
 export {
 	bookPageTitle,

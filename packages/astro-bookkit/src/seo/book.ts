@@ -1,5 +1,5 @@
-import { buildLocalizedContentIndex } from "../localization/content";
 import { extractPageFacts } from "../markdown/pageFacts";
+import { contentEntries } from "../utils/content-index";
 import type { BookSeoConfig } from "./config";
 import { resolveSiteUrl } from "./config";
 import { isThinPage } from "./page-meta";
@@ -9,7 +9,6 @@ import { buildAbsoluteUrl } from "./urls";
 
 export type BookSitemapFrontmatter = {
 	slug?: string;
-	locale?: string;
 	lastmod?: string;
 	updatedAt?: string;
 	updated?: string;
@@ -35,19 +34,13 @@ export type BookSitemapOptions = {
 		Record<keyof BookSitemapContentModules, Record<string, string>>
 	>;
 	defaultLastmod?: string;
-	/** Locale whose pages live at unprefixed paths. */
-	defaultLocale?: string;
 };
 
 /**
  * Pages for authors, not readers. They stay reachable but out of search:
  * robots.txt disallows them and the pages carry noindex.
  */
-export const AUTHOR_ONLY_PATHS = [
-	"/read/analytics",
-	"/read/tools",
-	"/new-book",
-];
+export const AUTHOR_ONLY_PATHS = ["/read/tools", "/new-book"];
 
 export type BookRobotsOptions = {
 	site?: BookSeoConfig;
@@ -100,7 +93,6 @@ export const createBookSitemapEntries = ({
 	content = {},
 	contentRaw = {},
 	defaultLastmod,
-	defaultLocale = "en",
 }: BookSitemapOptions): SitemapEntry[] => {
 	// A site kept out of search lists nothing: a sitemap is an invitation to index.
 	if (site?.indexable === false) return [];
@@ -109,18 +101,15 @@ export const createBookSitemapEntries = ({
 		buildEntry(siteUrl, path, { lastmod: defaultLastmod }),
 	);
 
-	// Slugs come from the same index the read routes are built from, so every
-	// entry is a page that exists. Only the default locale's pages are listed.
+	// Slugs come from the same entries the read routes are built from, so every
+	// entry is a page that exists.
 	for (const section of SECTIONS) {
 		const modules = content[section];
 		if (!modules) continue;
-		const index = buildLocalizedContentIndex(modules, { defaultLocale });
 		const pathOf = new Map(
 			Object.entries(modules).map(([path, module]) => [module, path]),
 		);
-		for (const slug of index.slugs) {
-			const module = index.bySlug[slug]?.[index.defaultLocale];
-			if (!module) continue;
+		for (const { slug, module } of contentEntries(modules)) {
 			const source = contentRaw[section]?.[pathOf.get(module) ?? ""];
 			if (
 				section === "chapters" &&

@@ -3,7 +3,6 @@
  * islands needed for the current page. Shared dependencies (index store, analytics
  * buffers) are initialized once and passed to islands that request them.
  */
-import { createBufferedTracker } from "./analytics-buffer";
 import {
 	initializeHeadingAnchors,
 	initializePreviewPopovers,
@@ -17,13 +16,6 @@ import { getSharedIndexStore } from "./shared-index";
 import { deferredLocalStorage as storage } from "./storage";
 
 const analyticsKeyPrefix = document.body?.dataset?.analyticsKey || "book";
-// Set by the bookkit() integration from site.runtime. Without request
-// handlers there is no Q&A endpoint, so the Ask island, and the in-browser
-// models it loads, are compiled out of the bundle.
-const hasServerRuntime = import.meta.env.BOOKKIT_SERVER_RUNTIME === true;
-const qaEnabled =
-	hasServerRuntime && document.body?.dataset?.qaEnabled === "true";
-const qaEndpoint = document.body?.dataset?.qaEndpoint;
 
 const headerRoot = queryElement(document, ".site-header", HTMLElement);
 const searchPanelRoot = queryElement(
@@ -41,13 +33,7 @@ if (!hasShell) {
 	);
 }
 
-const recordExportEvent = createBufferedTracker(
-	storage,
-	`${analyticsKeyPrefix}.export.analytics`,
-	"book-export",
-);
-
-// Collect promises for search + QA controllers so keyboard shortcuts can initialize after both.
+// Collect promises for the search controller so keyboard shortcuts can initialize after it.
 const controllerPromises: Promise<unknown>[] = [];
 
 // --- Search island ---
@@ -92,12 +78,6 @@ const wireSearchButtons = (controller: {
 	}
 };
 
-const recordSearchEvent = createBufferedTracker(
-	storage,
-	`${analyticsKeyPrefix}.search.analytics`,
-	"book-search",
-);
-
 if (searchPanelRoot && (searchToggle || mobileSearchToggle)) {
 	const searchPromise = import("./search-controller").then(
 		({ initializeSearchController }) => {
@@ -106,7 +86,6 @@ if (searchPanelRoot && (searchToggle || mobileSearchToggle)) {
 				toggleButton: searchToggle,
 				mobileToggleButton: mobileSearchToggle,
 				indexStore: getSharedIndexStore(),
-				recordEvent: recordSearchEvent,
 			});
 			searchController = controller;
 			wireSearchButtons(controller);
@@ -116,47 +95,7 @@ if (searchPanelRoot && (searchToggle || mobileSearchToggle)) {
 	controllerPromises.push(searchPromise);
 }
 
-// --- QA island ---
-const qaPanelRoot = qaEnabled
-	? queryElement(document, "[data-qa-panel]", HTMLElement)
-	: null;
-const qaToggle = qaEnabled
-	? queryElement(document, "[data-qa-toggle]", HTMLButtonElement)
-	: null;
-
-let qaController: ReturnType<
-	typeof import("./qa-controller").initializeQaController
-> | null = null;
-
-if (hasServerRuntime && qaPanelRoot && qaToggle) {
-	const recordQaEvent = createBufferedTracker(
-		storage,
-		`${analyticsKeyPrefix}.qa.analytics`,
-		"book-qa",
-	);
-
-	const qaPromise = import("./qa-controller").then(
-		({ initializeQaController }) => {
-			qaController = initializeQaController({
-				root: qaPanelRoot,
-				toggleButton: qaToggle,
-				indexStore: getSharedIndexStore(),
-				recordEvent: recordQaEvent,
-				storage,
-				disabledKey: `${analyticsKeyPrefix}.qa.disabled`,
-				displayModeKey: `${analyticsKeyPrefix}.qa.display.mode`,
-				modelChoiceKey: `${analyticsKeyPrefix}.qa.models`,
-				apiEndpoint: qaEndpoint,
-				memoryKey: `${analyticsKeyPrefix}.qa.memory`,
-				signalsKey: `${analyticsKeyPrefix}.qa.signals`,
-			});
-			return qaController;
-		},
-	);
-	controllerPromises.push(qaPromise);
-}
-
-// --- Keyboard shortcuts island — waits for search/QA to be ready ---
+// --- Keyboard shortcuts island — waits for search to be ready ---
 const helpToggle = queryElement(
 	document,
 	"[data-kbd-toggle]",
@@ -175,7 +114,6 @@ if (helpPanelRoot) {
 				toggleButton: helpToggle,
 				mainRoot,
 				search: searchController,
-				qa: qaController,
 			});
 		});
 	});
@@ -211,16 +149,5 @@ initializeResumeReading({
 if (headerRoot && mobileCtaRoot) {
 	import("./mobile-nav").then(({ initializeMobileNav }) => {
 		initializeMobileNav({ headerRoot, mobileCtaRoot });
-	});
-}
-
-// --- Export tracking island (only when endpoint is present) ---
-const exportAnalyticsEndpoint = document.body?.dataset?.exportAnalyticsEndpoint;
-if (exportAnalyticsEndpoint) {
-	import("./export-tracking").then(({ initializeExportTracking }) => {
-		initializeExportTracking({
-			endpoint: exportAnalyticsEndpoint,
-			recordEvent: recordExportEvent,
-		});
 	});
 }

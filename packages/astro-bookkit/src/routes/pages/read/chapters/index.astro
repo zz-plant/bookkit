@@ -7,33 +7,19 @@ import {
 	bookEntryPoints,
 	bookConfig,
 } from "../../../runtime";
-import {
-	buildLocalizedContentIndex,
-	resolveLocalizedContent,
-} from "../../../../localization";
+import { contentEntries } from "../../../../utils/content-index";
 import { bookPageTitle } from "../../../../seo/page-meta";
-import {
-	buildTranslationLede,
-	chapterReadingOrder,
-	draftCopy,
-	readItemPath,
-} from "../../../../book";
+import { chapterReadingOrder, draftCopy, readItemPath } from "../../../../book";
 
-const { entries, completeness } = resolveLocalizedContent(
-	buildLocalizedContentIndex(bookEntryPoints.contentModules.chapters, {
-		defaultLocale: "en",
-	}),
-	{ locale: Astro.locals?.locale },
-);
+const entries = contentEntries(bookEntryPoints.contentModules.chapters);
 // In reading order, as previous/next and "Chapter N of M" count it.
 const orderedChapters = chapterReadingOrder(entries);
-const chapterItems = orderedChapters.map(({ slug, module, isFallback }) => {
+const chapterItems = orderedChapters.map(({ slug, module }) => {
 	const frontmatter = module.frontmatter ?? {};
 	return {
 		href: readItemPath("chapters", slug),
 		title: frontmatter.title ?? "Untitled chapter",
 		status: String(frontmatter.status ?? "draft"),
-		badges: isFallback ? ["Not yet translated"] : null,
 	};
 });
 
@@ -48,15 +34,11 @@ const draftCount = chapterItems.filter(
 	(item) => item.status === "draft",
 ).length;
 const exportLinks = getBookExportLinks();
-const localizedLede = buildTranslationLede(
-	"The full argument, one chapter at a time.",
-	completeness,
-);
 ---
 <BaseLayout title={bookPageTitle("Chapters", bookConfig.title)}>
   <ContentIndexList
     title="Chapters"
-    lede={localizedLede}
+    lede="The full argument, one chapter at a time."
     items={listedChapters}
     filterPlaceholder="Filter by title"
     alphaMode={false}

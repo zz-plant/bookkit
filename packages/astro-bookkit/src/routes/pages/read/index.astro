@@ -8,19 +8,14 @@ import {
 	chapterLinksInReadingOrder,
 	chapterReadingOrder,
 	createDefaultReadHubSections,
-	createLocalizedReadHubSectionSummaries,
+	createReadHubSectionSummaries,
 } from "../../../book";
 import { createLatestSectionChangeMap } from "../../../releases/notes";
 import { bookEntryPoints, getReleaseNotes, bookConfig } from "../../runtime";
 import { readHubConfigFor } from "../../read-hub";
 
-const localeKey = Astro.locals?.locale;
-const sectionSummaries = createLocalizedReadHubSectionSummaries(
+const sectionSummaries = createReadHubSectionSummaries(
 	bookEntryPoints.contentModules,
-	{
-		locale: localeKey,
-		defaultLocale: "en",
-	},
 );
 
 const sections = createDefaultReadHubSections(

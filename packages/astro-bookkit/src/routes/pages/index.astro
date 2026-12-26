@@ -4,17 +4,13 @@ import ActionsByTrigger from "../../components/ActionsByTrigger.astro";
 import RelatedBooks from "../../components/RelatedBooks.astro";
 import DraftBookNote from "../../components/DraftBookNote.astro";
 import ResumeReading from "../../components/ResumeReading.astro";
-import {
-	buildLocalizedContentIndex,
-	resolveLocalizedContent,
-} from "../../localization";
+import { contentEntries } from "../../utils/content-index";
 import { bookEntryPoints, bookConfig } from "../runtime";
 import { frameFrontDoor } from "../../frames/defaults";
 import {
 	actionsByTrigger,
 	type BookConfig,
 	chapterLinksInReadingOrder,
-	formatTranslationCompleteness,
 	readRoutes,
 	readSectionTitles,
 	resolveBookHomeCopy,
@@ -25,44 +21,13 @@ import {
 const config: BookConfig = bookConfig;
 const home = resolveBookHomeCopy(config.home);
 
-const chapterIndex = buildLocalizedContentIndex(
-	bookEntryPoints.contentModules.chapters,
-	{
-		defaultLocale: "en",
-	},
-);
-const mechanismIndex = buildLocalizedContentIndex(
+const chapterEntries = contentEntries(bookEntryPoints.contentModules.chapters);
+const mechanismEntries = contentEntries(
 	bookEntryPoints.contentModules.mechanisms,
-	{
-		defaultLocale: "en",
-	},
 );
-const toolkitIndex = buildLocalizedContentIndex(
-	bookEntryPoints.contentModules.toolkit,
-	{
-		defaultLocale: "en",
-	},
-);
-const glossaryIndex = buildLocalizedContentIndex(
-	bookEntryPoints.contentModules.glossary,
-	{
-		defaultLocale: "en",
-	},
-);
-const exampleIndex = buildLocalizedContentIndex(
-	bookEntryPoints.contentModules.examples,
-	{
-		defaultLocale: "en",
-	},
-);
-const localeKey = Astro.locals?.locale;
-const chapters = resolveLocalizedContent(chapterIndex, { locale: localeKey });
-const mechanisms = resolveLocalizedContent(mechanismIndex, {
-	locale: localeKey,
-});
-const toolkit = resolveLocalizedContent(toolkitIndex, { locale: localeKey });
-const glossary = resolveLocalizedContent(glossaryIndex, { locale: localeKey });
-const examples = resolveLocalizedContent(exampleIndex, { locale: localeKey });
+const toolkitEntries = contentEntries(bookEntryPoints.contentModules.toolkit);
+const glossaryEntries = contentEntries(bookEntryPoints.contentModules.glossary);
+const exampleEntries = contentEntries(bookEntryPoints.contentModules.examples);
 const metaDescription = config.site.defaultMeta?.description;
 // A frame whose front door is `actions` (runbook) leads with every action
 // under the situation that calls for it. With no action yet, it falls back to
@@ -70,8 +35,8 @@ const metaDescription = config.site.defaultMeta?.description;
 const actions =
 	frameFrontDoor(config.frame?.slug) === "actions"
 		? actionsByTrigger(
-				toolkit.entries,
-				mechanisms.entries,
+				toolkitEntries,
+				mechanismEntries,
 				(config.mechanisms ?? []).map((mechanism) => mechanism.slug),
 			)
 		: [];
@@ -82,36 +47,31 @@ const stats = [
 		label: "Chapters",
 		one: "chapter",
 		href: readRoutes.chapters,
-		count: chapters.entries.length,
-		completeness: chapters.completeness,
+		count: chapterEntries.length,
 	},
 	{
 		label: "Mechanisms",
 		one: "mechanism",
 		href: readRoutes.mechanisms,
-		count: mechanisms.entries.length,
-		completeness: mechanisms.completeness,
+		count: mechanismEntries.length,
 	},
 	{
 		label: "Toolkit actions",
 		one: "toolkit action",
 		href: readRoutes.toolkit,
-		count: toolkit.entries.length,
-		completeness: toolkit.completeness,
+		count: toolkitEntries.length,
 	},
 	{
 		label: "Glossary terms",
 		one: "glossary term",
 		href: readRoutes.glossary,
-		count: glossary.entries.length,
-		completeness: glossary.completeness,
+		count: glossaryEntries.length,
 	},
 	{
 		label: "Examples",
 		one: "example",
 		href: readRoutes.examples,
-		count: examples.entries.length,
-		completeness: examples.completeness,
+		count: exampleEntries.length,
 	},
 ].filter((stat) => stat.count > 0);
 const startLinks = [
@@ -141,7 +101,7 @@ const startLinks = [
       {config.author && <p class="hero-byline">by {config.author.name}</p>}
       {metaDescription && <p class="lede">{metaDescription}</p>}
     </div>
-    <ResumeReading chapters={chapterLinksInReadingOrder(chapters.entries)} />
+    <ResumeReading chapters={chapterLinksInReadingOrder(chapterEntries)} />
     <DraftBookNote status={config.status} />
   </div>
 
@@ -190,43 +150,10 @@ const startLinks = [
       {stats.map((stat) => (
         <a href={stat.href}>
           {stat.count} {stat.count === 1 ? stat.one : stat.label.toLowerCase()}
-          {formatTranslationCompleteness(stat.completeness) &&
-            ` (${formatTranslationCompleteness(stat.completeness)})`}
         </a>
       ))}
     </nav>
   )}
 
   <RelatedBooks books={config.relatedBooks} />
-  <script>
-    const isDevHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    // Empty on a static build, which has no analytics handler.
-    const analyticsEndpoint = document.body.dataset.analyticsEndpoint;
-    const funnelLinks = document.querySelectorAll("[data-funnel-step]");
-    funnelLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        if (isDevHost || !analyticsEndpoint) return;
-        const step = link.getAttribute("data-funnel-step");
-        if (!step) return;
-        const payload = JSON.stringify({
-          type: "engagement",
-          title: `funnel:${step}`,
-          path: window.location.pathname,
-          durationSeconds: 0,
-          scrollDepth: 0,
-          timestamp: Date.now(),
-        });
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon(analyticsEndpoint, new Blob([payload], { type: "application/json" }));
-          return;
-        }
-        fetch(analyticsEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-          keepalive: true,
-        }).catch(() => undefined);
-      });
-    });
-  </script>
 </BaseLayout>

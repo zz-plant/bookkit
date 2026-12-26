@@ -49,8 +49,7 @@ export const markdownCopy = (source: string): string =>
 		.trim()}\n`;
 
 /**
- * Each section's entries in the default locale, in file order: a file under
- * a locale folder (`chapters/fr/…`) is a translation of one listed already.
+ * Each section's entries in file order, one per slug.
  */
 export const llmsEntries = (
 	modules: Partial<Record<LlmsSection, Record<string, string>>>,

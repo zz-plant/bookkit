@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Static only: translations, versioned routes, and server-runtime surfaces removed
+
+The owner overrode maintenance mode for these removals (`AGENTS.md`).
+
+- **Translations removed:** `localization` in `book.config.ts`, `locale:` frontmatter, locale routing, translation notices, `LanguageSwitcher`, and the localized content index are gone. Content pages, search, sitemap, exports, and validators read one record per slug in file order. `contentEntries()` in `utils/content-index.ts` replaces the localized index helpers.
+- **Versioned routes removed:** `/v/<version>/` middleware and route rewriting are gone. Release notes and the `/versions` archive remain, and older versions still link to their entry in the release notes.
+- **Server-runtime surfaces removed:** `site.runtime`, `previewAccess`, `features.aiQa`, the reader Ask panel and its in-browser model runtime (`embeddings/`, `rerank/`), reader analytics, feedback, preview tokens, release webhooks/email, and the `/api/*` handlers other than the MCP manifest are gone. The MCP endpoint still answers tool calls under `bookkit dev` and over stdio. `astro.config.mjs` books now call `bookkit()` with no runtime option.
+- **Migration:** remove `site.runtime`, `localization`, `previewAccess`, and `features` from `book.config.ts`; delete translated files (`*.es.mdx` etc.); replace `bookkit({ runtime: ... })` with `bookkit()`; remove `@bookkit/astro-bookkit/localization`, `/preview`, and `/analytics` imports. New books from the starter need no change.
+
 ## 2026-11-26 — Faster builds: icons and link previews no longer scan system fonts
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

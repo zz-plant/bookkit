@@ -24,15 +24,9 @@ It fits a book that names the causes behind a problem and gives the reader an ac
 
 ## Positioning
 
-**Undecided.** Five headlines are in use and the owner has not chosen one:
+**Decided (2026-12-26, owner):** "The book as software / reader as forker."
 
-- "AI may propose; the compiler decides" (the README's lead line)
-- "book compiler, not a CMS"
-- "compiler + governance + AI-interface platform"
-- "compiler for verifiable operating procedures"
-- "the book as software / reader as forker"
-
-Do not write public copy that picks one, or coins a sixth, without the owner's decision.
+The four other headlines that were in use are retired as positioning: "AI may propose; the compiler decides" (still a governance principle, not the headline), "book compiler, not a CMS", "compiler + governance + AI-interface platform", and "compiler for verifiable operating procedures". Do not coin a new headline without the owner's decision.
 
 ## Operating Context
 
@@ -45,8 +39,7 @@ Do not write public copy that picks one, or coins a sixth, without the owner's d
 
 - **Maintenance mode since 2026-11-10.** The engine is feature-complete. Design work is limited to fixing something broken on a reader page, build, or check. Redesigns, copy passes, new pages, and polish need a request from the owner that says it overrides maintenance mode ([AGENTS.md](./AGENTS.md#maintenance-mode-since-2026-11-10)).
 - **Reader site** ([docs/guide/reader-site.md](./docs/guide/reader-site.md)): wayfinding ("Chapter N of M", Continue, `[` and `]` between headings), links both ways between chapters, mechanisms, actions, examples, and glossary terms, search as an ARIA combobox, release notes with RSS, a version archive, and a link-preview image and colophon on every page.
-- **Server runtime only:** the Ask panel, feedback, analytics, release webhooks, and MCP tool calls. A static deploy, which is what the books use, serves none of them.
-- **Translations and versioned addresses** work in `bookkit dev` only; no built site serves them.
+- **Static only:** the build serves the reader site, search, exports, RSS, the MCP manifest, and link-preview images. MCP tool calls answer only under `bookkit dev` and over stdio. The reader-side Ask panel, feedback, analytics, preview tokens, translations, versioned routes, and release webhooks/email were removed on 2026-12-26.
 - **Content contracts are fixed:** an action takes 10 minutes or less and the limit is not configurable; every action applies a mechanism the book defines; mechanism slugs are durable identifiers; the overview chapter has a heading per frame step.
 - **Terminology:** chapter, mechanism, toolkit action, example, glossary entry, frame (`intervention`, `explainer`, `field-guide`, `runbook`), status (`draft` to `published`), corpus, ruling. A new named concept is registered as a mechanism or glossary term, not introduced in prose.
 - **Stack:** Astro in a Bun workspace, deployed with wrangler. Neither package is published to npm.

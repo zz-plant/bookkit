@@ -23,7 +23,7 @@ type SearchControllerOptions = {
 	toggleButton: HTMLButtonElement | null;
 	mobileToggleButton: HTMLButtonElement | null;
 	indexStore: SearchIndexStore;
-	recordEvent: (payload: SearchEventPayload) => void;
+	recordEvent?: (payload: SearchEventPayload) => void;
 };
 
 export const initializeSearchController = ({
@@ -175,13 +175,13 @@ export const initializeSearchController = ({
 		);
 
 		if (normalizedQuery.length >= 2) {
-			recordEvent({
+			recordEvent?.({
 				type: "query",
 				query: normalizedQuery,
 				results: rankedResults.length,
 			});
 			if (!rankedResults.length) {
-				recordEvent({ type: "zero_results", query: normalizedQuery });
+				recordEvent?.({ type: "zero_results", query: normalizedQuery });
 			}
 		}
 	};
@@ -296,7 +296,7 @@ export const initializeSearchController = ({
 			event.target instanceof HTMLElement ? event.target.closest("a") : null;
 		if (!(target instanceof HTMLAnchorElement) || !target.hasAttribute("href"))
 			return;
-		recordEvent({ type: "click", id: target.dataset.searchId, query });
+		recordEvent?.({ type: "click", id: target.dataset.searchId, query });
 		close();
 	});
 

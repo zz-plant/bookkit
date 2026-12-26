@@ -13,28 +13,6 @@ export const bookConfig = {
 				"When systems fail, people absorb the impact. This book names the patterns that make that happen and what to build instead.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"Someone who keeps absorbing the cost of failures they did not cause, and is told the problem is personal.",

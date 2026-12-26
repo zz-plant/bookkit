@@ -1,4 +1,3 @@
-import type { PreviewAccessConfig } from "../preview/access";
 import type { BookSeoConfig } from "../seo/config";
 import type { BookLayoutConfig } from "./layout";
 import type { ReadHubQuickStartCard } from "./read-hub";
@@ -80,8 +79,6 @@ export type BookConfig = BookLayoutConfig &
 		slug: string;
 		status: string;
 		site: BookSeoConfig & { url: string };
-		/** Token-gated previews. Leave it out for none. */
-		previewAccess?: PreviewAccessConfig;
 		/** Who the reader is at the start, who they are at the end, and the change between. */
 		objectives: {
 			readerStart: string;

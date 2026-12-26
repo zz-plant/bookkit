@@ -147,9 +147,8 @@ export const prerequisiteCycleFindings = (
 };
 
 /**
- * Two records of a section served at the same slug (in the same locale): the
- * site builds one page for it and drops the other, while the PDF and EPUB
- * include every chapter.
+ * Two records of a section served at the same slug: the site builds one page
+ * for it and drops the other, while the PDF and EPUB include every chapter.
  */
 export const duplicateSlugFindings = (
 	root: string,
@@ -161,8 +160,7 @@ export const duplicateSlugFindings = (
 	for (const { file, data } of parsed) {
 		if (!data) continue;
 		const slug = routeSlug(file, data);
-		const locale = typeof data.locale === "string" ? data.locale : "";
-		const key = `${slug}\u0000${locale.toLowerCase()}`;
+		const key = slug;
 		const earlier = first.get(key);
 		if (!earlier) {
 			first.set(key, file);

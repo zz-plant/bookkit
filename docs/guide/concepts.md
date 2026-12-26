@@ -58,23 +58,19 @@ Errors exit 1 whatever the status; `bun run validate:release` is an alias of `bu
 | `site.url` | The published address: canonical links, the sitemap, `robots.txt`, and the exports' links use it. |
 | `site.indexable` | `false` keeps a published book out of search engines and fails the release check. |
 | `site.minIndexableWords` | Chapters with less prose than this (default 60; `0` turns it off) stay readable but are `noindex` and left out of the sitemap and search. |
-| `site.runtime` | `"static"` (default) or `"server"`; see [Server runtime](./publishing.md#server-runtime). |
 | `home` | The home page's `kicker` and its mechanisms card (`mechanismsCard: { title, description }`). |
 | `readHub` | The reading hub's `lede` and its "Where to start" cards (`quickStartCards: [{ title, description, href, recommended?, funnelStep?, eyebrow? }]`). Leave the cards out for the defaults: About this book, the chapters in order, and "Start with chapter 1: <title>". |
 | `mechanismsIndex` | The mechanisms index's `lede`, and an `urgency` per mechanism slug (`urgent`, `high-leverage`, or `stabilize`) that orders the list and adds filters. A slug that names no mechanism is a warning in a draft and an error once published. |
 | `relatedBooks` | `[{ title, href, description? }]`, listed as "Other books" on the home page. |
 | `exports.pdf` | `false` publishes without a PDF. |
 | `exports.pdfFont` | A TTF or OTF file, relative to `apps/<book>/`, for scripts the bundled fonts lack, such as CJK. |
-| `localization` | Other languages: `{ defaultLocale, locales: [{ code, label, isDefault?, completeness? }], includeDefaultPrefix?, label? }`. Leave it out for English only. `defaultLocale` is also the PDF's and EPUB's language. See [Translations](#translations): today only `bookkit dev` serves them. |
-| `previewAccess` | Token-gated previews; leave it out for none. Static builds cannot honor it: `check:build` fails a static build that enables it. |
-| `features.aiQa` | `false` turns off the reader's Ask panel, which otherwise appears on a server runtime; see [What readers get](./reader-site.md). |
 | `reviewsAsOf` | For a runbook book whose content is an example: the date `check:runbooks` judges review cadence on, instead of today. |
 
 The home page, reading hub, and mechanisms index are shared pages, so their copy lives in these fields rather than in the page files. Every field in this table is optional except `status`, `frame`, `objectives`, `causalStance`, and `site.url`; one left out takes the engine's default, so a book picks up a better default when the engine ships one. The starter `book.config.ts` sets only the required fields and names the optional ones in a comment.
 
 ## A book's own pages
 
-A book app holds no pages of its own by default. `bookkit()` in `astro.config.mjs` serves every book the engine's pages, API routes, and middleware (`packages/astro-bookkit/src/routes/`), reading the book's `book.config.ts` and content through the virtual module `virtual:bookkit/book`.
+A book app holds no pages of its own by default. `bookkit()` in `astro.config.mjs` serves every book the engine's pages and API routes (`packages/astro-bookkit/src/routes/`), reading the book's `book.config.ts` and content through the virtual module `virtual:bookkit/book`.
 
 To serve one page differently, put a file in `apps/<book>/src/pages/` that serves the same URL: `src/pages/read/examples/index.astro` (or `src/pages/read/examples.astro`) replaces `/read/examples`, and `src/pages/sitemap.xml.ts` replaces `/sitemap.xml`. It replaces that URL only; `/read/examples/[...slug]` stays the engine's. Names starting with `_` do not count, as Astro skips them. Start from the engine's file in `src/routes/pages/`, and read the book from `@bookkit/astro-bookkit/routes/runtime` (`bookConfig`, `bookEntryPoints`, and the rest of the book's runtime), with `@bookkit/astro-bookkit/routes/BaseLayout.astro` as the layout; `apps/running-hot/src/pages/read/examples/index.astro` does this. A file at a URL the engine does not serve is an ordinary Astro page.
 
@@ -82,43 +78,8 @@ To serve one page differently, put a file in `apps/<book>/src/pages/` that serve
 
 Each book also serves three pages for its author, all kept out of search engines:
 
-- `/read/tools`, Author tools: links to analytics, release notes, downloads, and the new-book form.
+- `/read/tools`, Author tools: links to release notes, downloads, and the new-book form.
 - `/new-book`: a form that drafts a new book's brief, setup checklist, config, SEO settings, and link-preview image addresses, to copy one at a time or download as JSON.
-- `/read/analytics`: what readers sent, which needs the [server runtime](./publishing.md#server-runtime).
 
-The reading hub's "For authors" card links Author tools. Under `bookkit dev` and in a `previewAccess` preview, the menu's "For authors" group links Author tools and the form as well. On any page, `g a` opens Author tools and `g b` opens the form; `?` lists the shortcuts.
+The reading hub's "For authors" card links Author tools. Under `bookkit dev`, the menu's "For authors" group links Author tools and the form as well. On any page, `g a` opens Author tools and `g b` opens the form; `?` lists the shortcuts.
 
-## Translations
-
-A translation is a second file for the same record, in the same folder: the same `slug`, plus `locale: <code>` in its frontmatter (`chapters/20-rollback-first.es.mdx` beside `20-rollback-first.mdx`). Each language is listed in `book.config.ts`:
-
-```ts
-localization: {
-	defaultLocale: "en",
-	includeDefaultPrefix: false, // the default language at /read/…, not /en/read/…
-	label: "Language",
-	locales: [
-		{ code: "en", label: "English", isDefault: true, completeness: 1 },
-		{ code: "es", label: "Español", completeness: 0.2 },
-	],
-},
-```
-
-Under `bookkit dev`, `/es/read/chapters/rollback-first` shows the Spanish file, and the page's `lang` is `es`. A record with no translation shows in the default language, and in a locale whose `completeness` is below 1, pages say the translation is in progress. The engine has breadcrumb labels for `en` and `es` only. For any other code, the build stops until the language has an entry in `packages/astro-bookkit/src/routes/read-copy.ts`.
-
-A build does not serve translations yet. It prerenders each page once, from the default-language file, so a built site has no `/es/…` pages, static or server. The language switcher appears only with `site.runtime: "server"`.
-
-## Where data lives
-
-| Path | What | Committed |
-| --- | --- | --- |
-| `.bookkit/local.json` (workspace root) | The current book, set by `bookkit use`. | No |
-| `.bookkit/dev/` | The dev servers `bookkit dev` started. | No |
-| `.bookkit/judging/` | Judge requests and answers. | No |
-| `corpus.json`, `corpus-judgments.json` | Which books share a vocabulary, the author's rulings and merges, and judges' verdicts. | Yes |
-| `apps/<book>/dist/` | The built site and exports. | No |
-| `apps/<book>/.bookkit/` | The deploy stamp, and on a server what readers send: `reader-analytics.jsonl`, `preview-analytics.jsonl`, `export-analytics.jsonl`, `release-analytics.jsonl`, `feedback-events.jsonl` (plus `feedback-events.json` from before feedback became append-only). | No |
-| `apps/<book>/proposals/`, `apps/<book>/exports/` | `propose --write` bundles and the GitBook export. | No |
-| `node_modules/@xenova/transformers/.cache/` | The embedding model, unless `BOOKKIT_MODEL_CACHE` is set. | No |
-
-`BOOKKIT_DATA_DIR`, resolved against the server's working directory, replaces `apps/<book>/.bookkit/` for reader data. Set it when the server runs outside the folder the book was built in (a copied `dist/`, a container), and give each book its own. Under `bookkit dev` the records go to `apps/<book>/.bookkit/`; deleting those files clears what the dashboards read. The release log names each delivery by its target's name, or its scheme and host, never its URL. On Cloudflare Workers the handlers cannot write files, so reader records are dropped and the server logs a warning.

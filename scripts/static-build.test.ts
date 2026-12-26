@@ -15,10 +15,10 @@ import {
 } from "./lib/toolkit-page.fixture";
 
 /**
- * A static build of a book (no `site.runtime`), as `bookkit deploy` publishes
- * it: it prints no warnings about its own routes or bundles, writes only the
- * MCP discovery manifest under /api/, ships valid JSON everywhere, and leaves
- * out the reader features that need a request handler on every page. Its
+ * A static build of a book, as `bookkit deploy` publishes it: it prints no
+ * warnings about its own routes or bundles, writes only the MCP discovery
+ * manifest under /api/, ships valid JSON everywhere, and leaves out the
+ * reader features that need a request handler on every page. Its
  * toolkit pages show each runbook procedure as the PDF and EPUB print it, and
  * every page keeps the phone action bar inside a landmark.
  */
@@ -90,7 +90,7 @@ describe(`static build of ${BOOK}`, () => {
 		}
 	});
 
-	it("leaves the Ask panel and analytics beacons off every page", () => {
+	it("leaves request-handler features off every page", () => {
 		const offenders = pages().filter((file) => {
 			const html = readFileSync(file, "utf8");
 			const body = html.match(/<body[^>]*>/)?.[0] ?? "";
@@ -106,15 +106,6 @@ describe(`static build of ${BOOK}`, () => {
 			"/read/tools/index.html",
 		);
 		expect(offenders.map((file) => file.slice(outDir.length))).toEqual([]);
-	});
-
-	it("leaves the author token panel off the analytics page: there is no server to send it to", () => {
-		const analytics = readFileSync(
-			join(outDir, "read", "analytics", "index.html"),
-			"utf8",
-		);
-		expect(analytics).toContain("data-analytics-dashboard");
-		expect(analytics).not.toContain("data-author-access");
 	});
 
 	it("puts the phone action bar in a labelled nav landmark on every page", () => {
@@ -140,7 +131,7 @@ describe(`static build of ${BOOK}`, () => {
 		const names = [...(script ?? "").matchAll(/^const (\w+) = /gm)].map(
 			(match) => match[1],
 		);
-		expect(names).toEqual(["subscribeAnalyticsUrl", "bookKey"]);
+		expect(names).toEqual(["bookKey"]);
 	});
 
 	it("does not bundle the in-browser models the Ask panel loads, or their runtime", () => {

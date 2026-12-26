@@ -1,11 +1,10 @@
 ---
 import BaseLayout from "../../../BaseLayout.astro";
 import ContentIndexList from "../../../../components/ContentIndexList.astro";
-import { createLocalizedContentList } from "../../../../localization";
+import { contentEntries } from "../../../../utils/content-index";
 import { bookEntryPoints, bookConfig } from "../../../runtime";
 import {
 	type BookConfig,
-	buildTranslationLede,
 	readItemPath,
 	readRoutes,
 	resolveMechanismsIndexCopy,
@@ -33,40 +32,30 @@ const summarizeMeta = (value: string) => {
 	if (firstSentence.length <= 110) return firstSentence;
 	return `${firstSentence.slice(0, 107).replace(/\s+\S*$/, "")}…`;
 };
-const { items: mechanismItems, completeness } = createLocalizedContentList(
-	modules,
-	{
-		defaultLocale: "en",
-		locale: Astro.locals?.locale,
-		mapEntry: ({ slug, module, isFallback }) => {
-			const frontmatter = module.frontmatter ?? {};
-			const urgency = urgencyBySlug[slug] ?? null;
-			const tags = [
-				urgency,
-				coreMechanismSlugs.has(slug) ? "core" : null,
-				isFallback ? "fallback" : null,
-			].filter(Boolean);
-			const definition =
-				typeof frontmatter.definition === "string"
-					? frontmatter.definition
-					: "";
-			return {
-				href: readItemPath("mechanisms", slug),
-				title: frontmatter.title ?? "Untitled mechanism",
-				eyebrow: tags.join(" • "),
-				meta: summarizeMeta(definition),
-			};
-		},
-		sort: (a, b) => {
-			const urgencyA =
-				urgencyOrder[a.eyebrow?.split(" • ")[0] ?? "stabilize"] ?? 99;
-			const urgencyB =
-				urgencyOrder[b.eyebrow?.split(" • ")[0] ?? "stabilize"] ?? 99;
-			if (urgencyA !== urgencyB) return urgencyA - urgencyB;
-			return a.title.localeCompare(b.title);
-		},
-	},
-);
+const mechanismItems = contentEntries(modules)
+	.map(({ slug, module }) => {
+		const frontmatter = module.frontmatter ?? {};
+		const urgency = urgencyBySlug[slug] ?? null;
+		const tags = [urgency, coreMechanismSlugs.has(slug) ? "core" : null].filter(
+			Boolean,
+		);
+		const definition =
+			typeof frontmatter.definition === "string" ? frontmatter.definition : "";
+		return {
+			href: readItemPath("mechanisms", slug),
+			title: frontmatter.title ?? "Untitled mechanism",
+			eyebrow: tags.join(" • "),
+			meta: summarizeMeta(definition),
+		};
+	})
+	.sort((a, b) => {
+		const urgencyA =
+			urgencyOrder[a.eyebrow?.split(" • ")[0] ?? "stabilize"] ?? 99;
+		const urgencyB =
+			urgencyOrder[b.eyebrow?.split(" • ")[0] ?? "stabilize"] ?? 99;
+		if (urgencyA !== urgencyB) return urgencyA - urgencyB;
+		return a.title.localeCompare(b.title);
+	});
 // A tag that every mechanism carries doesn't help anyone choose between them,
 // so it is neither shown on the list nor offered as a filter.
 const tagCounts = new Map<string, number>();
@@ -89,12 +78,11 @@ const quickFilters = [
 	{ value: "high-leverage", label: "High leverage" },
 	{ value: "core", label: "Core" },
 ].filter((filter) => isDistinguishingTag(filter.value));
-const localizedLede = buildTranslationLede(copy.lede, completeness);
 ---
 <BaseLayout title={bookPageTitle("Mechanisms", bookConfig.title)}>
   <ContentIndexList
     title="Mechanisms"
-    lede={localizedLede}
+    lede={copy.lede}
     items={listedMechanisms}
     filterPlaceholder="Filter by name or definition"
     alphaMode={false}

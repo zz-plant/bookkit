@@ -17,13 +17,6 @@ export type BookSeoConfig = {
 	 * out of the sitemap) while still readable. Default 60; 0 turns it off.
 	 */
 	minIndexableWords?: number;
-	/**
-	 * Where the book is served. "static" (the default, and what `bookkit deploy`
-	 * publishes) has no request handlers, so reader features that need one
-	 * (feedback, Ask, analytics, per-locale and per-version routes) are left out
-	 * instead of shown broken. Set "server" when an adapter serves the API routes.
-	 */
-	runtime?: "static" | "server";
 };
 
 export type SeoInput = {
@@ -65,25 +58,6 @@ export const resolveBookSite = (book: {
 	...book.site,
 	indexable: book.site?.indexable !== false && isReleasedStatus(book.status),
 });
-
-/** Whether request handlers serve this book; see `BookSeoConfig.runtime`. */
-export const hasServerRuntime = (site?: BookSeoConfig): boolean =>
-	site?.runtime === "server";
-
-/**
- * The reader features a page may offer where the book is served: analytics
- * and feedback need request handlers, and Ask needs them and `features.aiQa`.
- */
-export const runtimeFeatures = (book: {
-	site?: BookSeoConfig;
-	features?: { aiQa?: boolean };
-}): { hasServerRuntime: boolean; aiQaEnabled: boolean } => {
-	const server = hasServerRuntime(book.site);
-	return {
-		hasServerRuntime: server,
-		aiQaEnabled: server && (book.features?.aiQa ?? true),
-	};
-};
 
 const isAbsoluteUrl = (value: string): boolean => /^https?:\/\//i.test(value);
 

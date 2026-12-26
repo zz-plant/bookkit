@@ -1,21 +1,9 @@
 import type { APIRoute } from "astro";
-import { createReaderAnalyticsEndpoint } from "../analytics";
 import type { ExportBundle, ExportRenderOptions } from "../exports";
-import {
-	createExportAnalyticsEndpoint,
-	createExportResponse,
-} from "../exports";
-import { createFeedbackEndpoint } from "../feedback/endpoint";
-import { createPreviewAnalyticsEndpoint } from "../preview";
-import { createQaApiHandlers as createQaEndpoint } from "../qa";
-import { recordReleaseEvent } from "../releases/analytics";
-import { createReleaseWebhookEndpoint } from "../releases/endpoint";
-import type { ReleaseModule, ReleaseNote } from "../releases/notes";
+import { createExportResponse } from "../exports";
+import type { ReleaseNote } from "../releases/notes";
 import type { BookVersionEntry } from "../releases/versions";
-import {
-	createBookSearchIndexEndpoint,
-	createLocalizedSearchIndexEndpoint,
-} from "../search/endpoint";
+import { createBookSearchIndexEndpoint } from "../search/endpoint";
 import type { BookSearchModuleMap } from "../search/sources";
 import type {
 	BookSitemapContentModules,
@@ -23,70 +11,15 @@ import type {
 } from "../seo/book";
 import { createBookSitemapEntries } from "../seo/book";
 import type { BookSeoConfig } from "../seo/config";
-import { buildSeoProps, runtimeFeatures } from "../seo/config";
+import { buildSeoProps } from "../seo/config";
 import { createSitemapXml } from "../seo/sitemap";
 import type { BookAuthor } from "../seo/structured-data";
-import {
-	invalidBodyResponse,
-	jsonResponse,
-	rateLimited,
-	tryParseJsonBody,
-} from "../utils/http";
-
-export const createAnalyticsApiHandlers = () => createReaderAnalyticsEndpoint();
-export const createFeedbackApiHandlers = () => createFeedbackEndpoint();
-export const createExportAnalyticsApiHandlers = () =>
-	createExportAnalyticsEndpoint();
-export const createPreviewAnalyticsApiHandlers = () =>
-	createPreviewAnalyticsEndpoint();
-
-export const createReleaseWebhookApiHandlers = (options: {
-	modules: Record<string, ReleaseModule>;
-	book: { slug: string; title: string };
-}) => createReleaseWebhookEndpoint(options);
-
-export const createQaApiHandlers = (options: {
-	provider?: import("../qa").AiQaProviderConfig;
-	providers?: import("../qa").AiQaProviderConfig[];
-}) => createQaEndpoint(options);
-
-/**
- * Records a reader's click on the release notes' RSS link. The body is
- * `{ "event": "rss_subscribe_click" }`; anything else is not recorded.
- */
-export const createReleaseAnalyticsApiPostHandler = (): APIRoute =>
-	rateLimited(
-		async ({ request }: { request: Request }) => {
-			const parsed = await tryParseJsonBody(request, { maxBytes: 1024 });
-			if (!parsed.ok) return invalidBodyResponse(parsed);
-			const payload = parsed.value as { event?: unknown } | null;
-			if (payload?.event === "rss_subscribe_click") {
-				await recordReleaseEvent({ event: "rss_subscribe_click" });
-			}
-			return jsonResponse({ ok: true });
-		},
-		{ perClient: { limit: 30 } },
-	);
 
 export const createSearchIndexGetHandler = (options: {
 	modules: BookSearchModuleMap;
-	defaultLocale?: string;
 }): APIRoute => {
-	const defaultEndpoint = createBookSearchIndexEndpoint(options.modules);
-	const localizedEndpoint = createLocalizedSearchIndexEndpoint(
-		options.modules,
-		{
-			defaultLocale: options.defaultLocale ?? "en",
-		},
-	);
-
-	return (context) => {
-		const url = new URL(context.request.url);
-		if (url.searchParams.has("locale")) {
-			return localizedEndpoint.GET(context);
-		}
-		return defaultEndpoint.GET();
-	};
+	const endpoint = createBookSearchIndexEndpoint(options.modules);
+	return () => endpoint.GET();
 };
 
 export const createSitemapGetHandler =
@@ -95,7 +28,6 @@ export const createSitemapGetHandler =
 		content: BookSitemapContentModules;
 		contentRaw?: BookSitemapOptions["contentRaw"];
 		defaultLastmod?: string;
-		defaultLocale?: string;
 	}): APIRoute =>
 	() => {
 		const entries = createBookSitemapEntries({
@@ -103,7 +35,6 @@ export const createSitemapGetHandler =
 			content: options.content,
 			contentRaw: options.contentRaw,
 			defaultLastmod: options.defaultLastmod,
-			defaultLocale: options.defaultLocale,
 		});
 
 		return new Response(createSitemapXml(entries), {
@@ -173,7 +104,6 @@ export const buildVersionArchivePageProps = (options: {
 		slug?: string;
 		site?: BookSeoConfig;
 		author?: BookAuthor;
-		features?: { aiQa?: boolean };
 	};
 	versionEntries: BookVersionEntry[];
 	requestUrl: string;
@@ -200,7 +130,6 @@ export const buildVersionArchivePageProps = (options: {
 		bookKey: options.book.slug ?? "book",
 		versions: options.versionEntries,
 		description: seoProps.metaDescription,
-		...runtimeFeatures(options.book),
 		...seoProps,
 	};
 };
@@ -212,14 +141,12 @@ export const buildReleaseNotesPageProps = (options: {
 		slug?: string;
 		site?: BookSeoConfig;
 		author?: BookAuthor;
-		features?: { aiQa?: boolean };
 	};
 	releases: ReleaseNote[];
 	versionEntries: BookVersionEntry[];
 	requestUrl: string;
 	ogImage: string;
 	rssUrl?: string;
-	subscribeAnalyticsUrl?: string;
 	description?: string;
 }) => {
 	const latestVersion =
@@ -245,9 +172,6 @@ export const buildReleaseNotesPageProps = (options: {
 		versions: options.versionEntries,
 		description: seoProps.metaDescription,
 		subscribeLabel: "RSS feed",
-		subscribeAnalyticsUrl:
-			options.subscribeAnalyticsUrl ?? "/api/release-analytics.json",
-		...runtimeFeatures(options.book),
 		...seoProps,
 	};
 };

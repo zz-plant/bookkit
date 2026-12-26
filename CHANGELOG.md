@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Film export improvements: toolkit actions, adaptive layout, render script
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Toolkit action films:** `export --film` now writes `tools/<slug>.json` and `.vertical.json` (10s: name, timebox, mechanism, trigger, numbered steps) plus captions, listed in `manifest.json` under `tools`.
+- **Adaptive layouts:** mechanism and tool blocks position from their actual line counts, compact long bullet/step lists, and animate the accent rule in. All 160 generated projects across the five books pass `project validate --preflight` and `project measure` with zero text overflow.
+- **`render.sh`:** the export folder includes an executable script that validates, measures, and renders every project into `renders/` from a Bloodshot checkout (`BLOODSHOT` overrides the script path).
+- **Migration:** none.
+
 ## 2026-12-26 — `bookkit export --film`: Bloodshot projects from Bookkit records
 
 The owner overrode maintenance mode for this feature (`AGENTS.md`).

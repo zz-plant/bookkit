@@ -50,7 +50,7 @@ export type FilmRelease = {
 };
 
 export type FilmManifestEntry = {
-	kind: "mechanism" | "release";
+	kind: "mechanism" | "release" | "tool";
 	slug: string;
 	title: string;
 	landscape: string;
@@ -69,6 +69,7 @@ export type FilmManifest = {
 	renderer: "bloodshot";
 	fps: number;
 	mechanisms: FilmManifestEntry[];
+	tools: FilmManifestEntry[];
 	releases: FilmManifestEntry[];
 };
 
@@ -123,6 +124,22 @@ const textMedia = (
 
 const singleLineTracking = (text: string, tracking: number) =>
 	text.includes("\n") ? {} : { tracking_em: tracking };
+
+const evenRect = (rect: readonly number[]): number[] =>
+	rect.map((value) => Math.round(value / 2) * 2);
+
+const lineCount = (text: string): number =>
+	text.length === 0 ? 0 : text.split("\n").length;
+
+const numberedText = (
+	items: readonly string[],
+	width: number,
+	max = 3,
+): string =>
+	items
+		.slice(0, max)
+		.map((item, index) => wrapText(`${index + 1}. ${item}`, width))
+		.join("\n");
 
 const fadeIn = (frames: number) => ({
 	opacity: [
@@ -199,6 +216,276 @@ const mechanismLayout = (orientation: Orientation) =>
 				},
 				footer: { rect: [72, 1840, 900, 28], size: 20 },
 			};
+
+const toolLayout = (orientation: Orientation) =>
+	orientation === "landscape"
+		? {
+				kicker: { rect: [120, 92, 1500, 36], size: 24 },
+				rule: [120, 150, 72, 6],
+				title: {
+					rect: [120, 186, 1680, 230],
+					size: 92,
+					lineHeight: 108,
+					wrap: 28,
+				},
+				meta: { rect: [120, 440, 1680, 40], size: 28, lineHeight: 36 },
+				trigger: {
+					rect: [120, 510, 1680, 120],
+					size: 30,
+					lineHeight: 40,
+					wrap: 80,
+				},
+				steps: {
+					rect: [120, 650, 1680, 280],
+					size: 23,
+					lineHeight: 30,
+					wrap: 84,
+				},
+				footer: { rect: [120, 1034, 900, 28], size: 20 },
+			}
+		: {
+				kicker: { rect: [72, 120, 936, 36], size: 22 },
+				rule: [72, 184, 64, 6],
+				title: {
+					rect: [72, 220, 936, 200],
+					size: 68,
+					lineHeight: 82,
+					wrap: 20,
+				},
+				meta: { rect: [72, 440, 936, 40], size: 24, lineHeight: 32 },
+				trigger: {
+					rect: [72, 520, 936, 200],
+					size: 26,
+					lineHeight: 36,
+					wrap: 42,
+				},
+				steps: {
+					rect: [72, 760, 936, 600],
+					size: 22,
+					lineHeight: 28,
+					wrap: 46,
+				},
+				footer: { rect: [72, 1840, 900, 28], size: 20 },
+			};
+
+export const buildToolFilm = (
+	book: string,
+	tool: BookExportData["tools"][number],
+	orientation: Orientation,
+): FilmProject => {
+	const size = SIZES[orientation];
+	const layout = toolLayout(orientation);
+	const nameText = tool.name.trim() || tool.slug;
+	const name = wrapText(nameText, layout.title.wrap);
+	const metaText = `${tool.timeboxMinutes} min  ·  ${tool.mechanism}`;
+	const triggerText = wrapText(
+		tool.trigger?.trim()
+			? `When: ${tool.trigger.trim()}`
+			: "No trigger written yet.",
+		layout.trigger.wrap,
+	);
+	let stepsText =
+		numberedText(tool.steps, layout.steps.wrap) || "Steps not written yet.";
+	const compact = lineCount(stepsText) > 7;
+	if (compact) {
+		stepsText =
+			numberedText(tool.steps, layout.steps.wrap + 14) ||
+			"Steps not written yet.";
+	}
+	const stepsSize = compact ? 20 : layout.steps.size;
+	const stepsLineHeight = compact ? 26 : layout.steps.lineHeight;
+	const titleBottom =
+		layout.title.rect[1] + lineCount(name) * layout.title.lineHeight;
+	const metaY = titleBottom + (orientation === "landscape" ? 24 : 36);
+	const triggerY =
+		metaY + layout.meta.lineHeight + (orientation === "landscape" ? 24 : 36);
+	const triggerBottom =
+		triggerY + lineCount(triggerText) * layout.trigger.lineHeight;
+	const stepsY = triggerBottom + (orientation === "landscape" ? 28 : 44);
+	layout.title.rect = [
+		layout.title.rect[0],
+		layout.title.rect[1],
+		layout.title.rect[2],
+		lineCount(name) * layout.title.lineHeight + 10,
+	];
+	layout.meta.rect = [layout.meta.rect[0], metaY, layout.meta.rect[2], 40];
+	layout.trigger.rect = [
+		layout.trigger.rect[0],
+		triggerY,
+		layout.trigger.rect[2],
+		lineCount(triggerText) * layout.trigger.lineHeight + 10,
+	];
+	layout.steps.rect = [
+		layout.steps.rect[0],
+		stepsY,
+		layout.steps.rect[2],
+		Math.max(80, lineCount(stepsText) * stepsLineHeight + 10),
+	];
+	for (const entry of [
+		layout.kicker,
+		layout.title,
+		layout.meta,
+		layout.trigger,
+		layout.steps,
+		layout.footer,
+	]) {
+		entry.rect = evenRect(entry.rect);
+	}
+	layout.rule = evenRect(layout.rule);
+	const media: Record<string, Record<string, unknown>> = {
+		bg: { type: "solid", color: PAPER },
+		glow: { type: "gradient", from: "#E76F5122", to: "#10121600", angle: 90 },
+		rule: { type: "solid", color: ACCENT, radius: 2 },
+		kicker: textMedia(`${book.toUpperCase()}  ·  TOOLKIT ACTION`, {
+			size: layout.kicker.size,
+			color: MUTED,
+			weight: "bold",
+			tracking: 0.16,
+		}),
+		title: textMedia(name, {
+			size: layout.title.size,
+			color: INK,
+			weight: "bold",
+			lineHeight: layout.title.lineHeight,
+			...singleLineTracking(name, -0.03),
+		}),
+		meta: textMedia(metaText, {
+			size: layout.meta.size,
+			color: ACCENT,
+			weight: "bold",
+			lineHeight: layout.meta.lineHeight,
+		}),
+		trigger: textMedia(triggerText, {
+			size: layout.trigger.size,
+			color: "#D8D2C7",
+			lineHeight: layout.trigger.lineHeight,
+		}),
+		steps: textMedia(stepsText, {
+			size: stepsSize,
+			color: "#E8E2D7",
+			lineHeight: stepsLineHeight,
+		}),
+		footer: textMedia(`${tool.slug}  ·  toolkit action`, {
+			size: layout.footer.size,
+			color: DIM,
+		}),
+	};
+	const markers: FilmMarkerMap = { title: 0, trigger: 60, steps: 150 };
+	const full: [number, number, number, number] = [
+		0,
+		0,
+		size.width,
+		size.height,
+	];
+	return {
+		version: 1,
+		rate: String(FPS),
+		size: [size.width, size.height],
+		markers,
+		media,
+		clips: [
+			{
+				id: "bg",
+				src: "bg",
+				track: 0,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: full,
+			},
+			{
+				id: "glow",
+				src: "glow",
+				track: 1,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: [0, 0, size.width, Math.round(size.height * 0.48)],
+				opacity: 0.8,
+			},
+			{
+				id: "rule",
+				src: "rule",
+				track: 2,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: layout.rule,
+				transform: {
+					anchor_x: layout.rule[0],
+					scale_x: [
+						{ at: 0, value: 0, ease: "smooth" },
+						{ at: 22, value: 1 },
+					],
+				},
+			},
+			{
+				id: "kicker",
+				src: "kicker",
+				track: 3,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: layout.kicker.rect,
+			},
+			{
+				id: "title",
+				src: "title",
+				track: 4,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: layout.title.rect,
+				transform: {
+					ty: [
+						{ at: 0, value: 22, ease: "smooth" },
+						{ at: 24, value: 0 },
+					],
+					...fadeIn(20),
+				},
+			},
+			{
+				id: "meta",
+				src: "meta",
+				track: 5,
+				at: 30,
+				in: 0,
+				duration: MECHANISM_FRAMES - 30,
+				rect: layout.meta.rect,
+				transform: fadeIn(18),
+			},
+			{
+				id: "trigger",
+				src: "trigger",
+				track: 6,
+				at: 60,
+				in: 0,
+				duration: MECHANISM_FRAMES - 60,
+				rect: layout.trigger.rect,
+				transform: fadeIn(22),
+			},
+			{
+				id: "steps",
+				src: "steps",
+				track: 7,
+				at: 150,
+				in: 0,
+				duration: MECHANISM_FRAMES - 150,
+				rect: layout.steps.rect,
+				transform: fadeIn(24),
+			},
+			{
+				id: "footer",
+				src: "footer",
+				track: 8,
+				at: 0,
+				in: 0,
+				duration: MECHANISM_FRAMES,
+				rect: layout.footer.rect,
+			},
+		],
+	};
+};
 
 const releaseLayout = (orientation: Orientation) =>
 	orientation === "landscape"
@@ -293,6 +580,68 @@ export const buildMechanismFilm = (
 	const testText = mechanism.tests[0]
 		? wrapText(`Test: ${mechanism.tests[0]}`, layout.test.wrap)
 		: "";
+	// Position each block below the actual line count above it, so short
+	// titles do not leave a hole and long definitions push the columns down.
+	const titleLines = lineCount(title);
+	const defLines = lineCount(definition);
+	const defY =
+		layout.title.rect[1] +
+		titleLines * layout.title.lineHeight +
+		(orientation === "landscape" ? 38 : 56);
+	const defBottom = defY + defLines * layout.definition.lineHeight;
+	const labelY = defBottom + (orientation === "landscape" ? 36 : 46);
+	const colY = labelY + 36;
+	const colH =
+		Math.max(
+			lineCount(isText) * isLineHeight,
+			lineCount(isNotText) * isNotLineHeight,
+		) + 10;
+	const testH = Math.max(40, lineCount(testText) * layout.test.lineHeight + 10);
+	layout.title.rect = [
+		layout.title.rect[0],
+		layout.title.rect[1],
+		layout.title.rect[2],
+		titleLines * layout.title.lineHeight + 10,
+	];
+	layout.definition.rect = [
+		layout.definition.rect[0],
+		defY,
+		layout.definition.rect[2],
+		defLines * layout.definition.lineHeight + 10,
+	];
+	layout.isLabel.rect = [
+		layout.isLabel.rect[0],
+		labelY,
+		layout.isLabel.rect[2],
+		30,
+	];
+	layout.is.rect = [layout.is.rect[0], colY, layout.is.rect[2], colH];
+	if (orientation === "landscape") {
+		layout.isNotLabel.rect = [980, labelY, 400, 30];
+		layout.isNot.rect = [980, colY, 820, colH];
+		layout.test.rect = [120, colY + colH + 22, 1680, testH];
+	} else {
+		const isNotLabelY = colY + colH + 40;
+		const isNotY = isNotLabelY + 36;
+		const isNotH = lineCount(isNotText) * isNotLineHeight + 10;
+		layout.isNotLabel.rect = [72, isNotLabelY, 400, 30];
+		layout.isNot.rect = [72, isNotY, 936, isNotH];
+		layout.test.rect = [72, isNotY + isNotH + 46, 936, Math.max(60, testH)];
+	}
+	for (const entry of [
+		layout.kicker,
+		layout.title,
+		layout.definition,
+		layout.isLabel,
+		layout.is,
+		layout.isNotLabel,
+		layout.isNot,
+		layout.test,
+		layout.footer,
+	]) {
+		entry.rect = evenRect(entry.rect);
+	}
+	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
 		bg: { type: "solid", color: PAPER },
 		glow: { type: "gradient", from: "#E76F5122", to: "#10121600", angle: 90 },
@@ -390,6 +739,13 @@ export const buildMechanismFilm = (
 			in: 0,
 			duration: MECHANISM_FRAMES,
 			rect: layout.rule,
+			transform: {
+				anchor_x: layout.rule[0],
+				scale_x: [
+					{ at: 0, value: 0, ease: "smooth" },
+					{ at: 22, value: 1 },
+				],
+			},
 		},
 		{
 			id: "kicker",
@@ -730,6 +1086,29 @@ const mechanismCaptions = (mechanism: BookExportData["mechanisms"][number]) =>
 		},
 	]);
 
+const toolCaptions = (tool: BookExportData["tools"][number]) =>
+	buildSrt([
+		{
+			from: 0,
+			to: 150,
+			text: `${tool.name.trim() || tool.slug}. ${
+				tool.trigger?.trim()
+					? `When: ${tool.trigger.trim()}`
+					: `${tool.timeboxMinutes} minutes.`
+			}`,
+		},
+		{
+			from: 150,
+			to: MECHANISM_FRAMES,
+			text: tool.steps.length
+				? `Steps: ${tool.steps
+						.slice(0, 3)
+						.map((step, index) => `${index + 1}. ${step}`)
+						.join(" ")}`
+				: "Steps not written yet.",
+		},
+	]);
+
 const releaseCaptions = (release: FilmRelease) =>
 	buildSrt([
 		{
@@ -821,6 +1200,25 @@ export const buildFilmExport = (
 			markers: landscape.markers,
 		});
 	}
+	const toolEntries: FilmManifestEntry[] = [];
+	for (const tool of data.tools) {
+		const base = `tools/${tool.slug}`;
+		const landscape = buildToolFilm(data.meta.slug, tool, "landscape");
+		const vertical = buildToolFilm(data.meta.slug, tool, "vertical");
+		files[`${base}.json`] = projectJson(landscape);
+		files[`${base}.vertical.json`] = projectJson(vertical);
+		files[`${base}.srt`] = toolCaptions(tool);
+		toolEntries.push({
+			kind: "tool",
+			slug: tool.slug,
+			title: tool.name,
+			landscape: `${base}.json`,
+			vertical: `${base}.vertical.json`,
+			captions: `${base}.srt`,
+			frames: MECHANISM_FRAMES,
+			markers: landscape.markers,
+		});
+	}
 	const releaseEntries: FilmManifestEntry[] = [];
 	for (const release of releases) {
 		const base = `releases/${release.id}`;
@@ -854,23 +1252,25 @@ export const buildFilmExport = (
 		renderer: "bloodshot",
 		fps: FPS,
 		mechanisms,
+		tools: toolEntries,
 		releases: releaseEntries,
 	};
 	const readme = `# Film projects for ${data.meta.title}
 
 Generated by \`bun run bookkit export ${data.meta.slug} --film\` (bundle version ${version}).
-${mechanisms.length} mechanism(s), ${releaseEntries.length} release note(s). Each record has a 1920×1080
-landscape project, a 1080×1920 vertical project, and an SRT caption file.
+${mechanisms.length} mechanism(s), ${toolEntries.length} toolkit action(s), ${releaseEntries.length} release note(s).
+Each record has a 1920×1080 landscape project, a 1080×1920 vertical project, and an SRT caption file.
 
 These are Bloodshot JSON projects. Bloodshot's \`project\` commands require a
 Bloodshot source checkout (the standalone CLI delegates them to \`scripts/bloodshot\`).
 
 \`\`\`sh
-# Preflight and text-overflow check
+# Render everything (run from a Bloodshot checkout; or set BLOODSHOT=/path/to/scripts/bloodshot)
+./render.sh
+
+# One project: preflight, text-overflow check, still, render
 ./scripts/bloodshot project validate mechanisms/<slug>.json --preflight
 ./scripts/bloodshot project measure mechanisms/<slug>.json
-
-# Stills and render
 ./scripts/bloodshot project still mechanisms/<slug>.json --at f500 -o still.png
 ./scripts/bloodshot project render mechanisms/<slug>.json -o <slug>.mp4
 ./scripts/bloodshot project render mechanisms/<slug>.vertical.json -o <slug>-vertical.mp4
@@ -881,6 +1281,23 @@ Bloodshot source checkout (the standalone CLI delegates them to \`scripts/bloods
 \`\`\`
 
 Vertical caption rect: \`[72, 1630, 936, 140]\` (landscape default is fine for 16:9).
+`;
+	files["render.sh"] = `#!/usr/bin/env sh
+# Render every film project in this folder with Bloodshot.
+# Run from a Bloodshot checkout, or set BLOODSHOT=/path/to/scripts/bloodshot.
+set -eu
+DIR="$(cd "$(dirname "$0")" && pwd)"
+BLOODSHOT="\${BLOODSHOT:-./scripts/bloodshot}"
+OUT="\${1:-$DIR/renders}"
+mkdir -p "$OUT"
+for project in "$DIR"/mechanisms/*.json "$DIR"/tools/*.json "$DIR"/releases/*.json; do
+  [ -f "$project" ] || continue
+  echo "== $(basename "$project")"
+  "$BLOODSHOT" project validate "$project" --preflight
+  "$BLOODSHOT" project measure "$project" >/dev/null
+  name="$(basename "$project" .json)"
+  "$BLOODSHOT" project render "$project" -o "$OUT/$name.mp4"
+done
 `;
 	files["manifest.json"] = `${JSON.stringify(manifest, null, 2)}\n`;
 	files["README.md"] = readme;
@@ -904,7 +1321,11 @@ export async function exportBookFilms(
 	for (const [relativePath, content] of Object.entries(files)) {
 		const path = join(dir, relativePath);
 		mkdirSync(join(path, ".."), { recursive: true });
-		writeFileSync(path, content, "utf8");
+		writeFileSync(
+			path,
+			content,
+			relativePath.endsWith(".sh") ? { encoding: "utf8", mode: 0o755 } : "utf8",
+		);
 	}
 	return { dir, manifest, files: Object.keys(files).sort() };
 }

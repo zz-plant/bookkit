@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Film export restyled in Bookkit's reader typography
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Editorial look:** film projects now use Bookkit's one paper / one ink / one rubric palette (`#f7f4ed`, `#1d1b17`, `#a3301c`), Newsreader for the book voice and Fragment Mono for apparatus labels, hairline rules, and no gradients or cards. The accent rule draws in; blocks position from actual line counts.
+- **Bundled fonts:** `export --film` copies `Newsreader-Regular`, `Newsreader-Medium`, `Newsreader-Italic`, and `FragmentMono-Regular` plus their SIL OFL licenses into `fonts/`, so projects render on any Bloodshot platform.
+- **Unsupported glyphs:** film text maps `→` to `›` and `✓` to `yes` for Newsreader's coverage.
+- **Migration:** none.
+
 ## 2026-12-26 — Film export improvements: toolkit actions, adaptive layout, render script
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

@@ -53,6 +53,10 @@ describe("buildFilmExport", () => {
 		expect(a.files["manifest.json"]).toContain('"renderer": "bloodshot"');
 		expect(a.files["README.md"]).toContain("render.sh");
 		expect(a.files["render.sh"]).toContain("project validate");
+		expect(landscape.media.title.font).toBe("../fonts/Newsreader-Medium.ttf");
+		expect(landscape.media.kicker.font).toBe(
+			"../fonts/FragmentMono-Regular.ttf",
+		);
 		const toolEntry = a.manifest.tools.find(
 			(item) => item.slug === "classify-alert-severity",
 		);
@@ -91,6 +95,10 @@ describe("exportBookFilms", () => {
 		expect(result.files).toContain("mechanisms/incident-triage.srt");
 		expect(result.files).toContain("tools/classify-alert-severity.json");
 		expect(result.files).toContain("render.sh");
+		expect(result.files).toContain("fonts/Newsreader-Regular.ttf");
+		expect(existsSync(join(dir, "fonts", "FragmentMono-Regular.ttf"))).toBe(
+			true,
+		);
 		expect(existsSync(join(dir, "manifest.json"))).toBe(true);
 		const manifest = JSON.parse(
 			readFileSync(join(dir, "manifest.json"), "utf8"),

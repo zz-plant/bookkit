@@ -29,3 +29,16 @@
 - **`criteria`**: one per mechanism, with its slug as a stable id, its definition, when it applies (`appliesWhen`, from `is`) and when it does not (`notWhen`, from `isNot`), its predictions and tests, the mechanisms you ruled a different idea with your reasons (`distinctFrom`), and those merged into it (`mergedFrom`).
 - **`pairs`**: your rulings as labelled examples. A merge is `same_idea`, with both texts as they read before it; a distinct ruling is `distinct`, with its reason. These are hard cases a grader gets wrong: different ideas that read alike.
 - **`rule`** is the merge rule judges are asked, and **`version`** changes whenever any criterion's text does, so a score can name the rubric it was given against.
+
+## Film projects (Bloodshot)
+
+`bun run bookkit export [book] --film [--out <dir>]` writes deterministic [Bloodshot](https://github.com/anomalyco/bloodshot) JSON projects from the book's records to `apps/<book>/exports/film/` (or `--out`):
+
+- `mechanisms/<slug>.json` — a 10-second, 1920×1080, 60 fps mechanism explainer: title, definition, `is`, `isNot`, first test.
+- `mechanisms/<slug>.vertical.json` — the same film at 1080×1920 for social clips.
+- `releases/<id>.json` and `releases/<id>.vertical.json` — an 8-second release-note clip: version, title, summary, highlights, changed sections.
+- `mechanisms/<slug>.srt`, `releases/<id>.srt` — SRT captions timed to the film's markers.
+- `manifest.json` — the bundle version (a content hash), fps, and each project's paths and markers.
+- `README.md` — the Bloodshot commands to validate, measure text overflow, render, add captions, and run QA.
+
+Bloodshot's `project` commands run from a Bloodshot source checkout (`./scripts/bloodshot project …`); the standalone CLI delegates them there. `project validate --preflight` checks the project, `project measure` reports text overflow, and `project render` writes the MP4.

@@ -11,6 +11,7 @@ import {
 	runDevServer,
 	stopForegroundServer,
 } from "../dev-server";
+import { exportBookFilms } from "../film-export";
 import { resolveFromCaller } from "../folder-report";
 import { exportBookJson } from "../json-export";
 import { draftRecords, publishedRecord, withBookStatus } from "../publish-book";
@@ -174,6 +175,7 @@ export async function exportCommand() {
 		args.includes("--rubric") && "--rubric",
 		args.includes("--skills") && "--skills",
 		args.includes("--json") && "--json",
+		args.includes("--film") && "--film",
 	].filter(Boolean) as string[];
 	if (modes.length > 1) {
 		console.error(`Pass only one of ${modes.join(", ")}.`);
@@ -225,6 +227,22 @@ export async function exportCommand() {
 		const shown = relative(process.cwd(), written.path);
 		console.log(
 			`JSON bundle for ${book} (version ${bundle.version}): ${bundle.chapters.length} chapters, ${bundle.mechanisms.length} mechanisms, ${bundle.tools.length} tools.\nWritten to ${shown.startsWith("..") ? written.path : shown}`,
+		);
+		process.exit(0);
+	}
+	if (args.includes("--film")) {
+		const written = await exportBookFilms(
+			book,
+			out ? resolveFromCaller(out) : undefined,
+		);
+		if ("error" in written) {
+			console.error(written.error);
+			process.exit(1);
+		}
+		const { manifest } = written;
+		const shown = relative(process.cwd(), written.dir);
+		console.log(
+			`Film projects for ${book} (version ${manifest.version}): ${manifest.mechanisms.length} mechanism(s), ${manifest.releases.length} release note(s), landscape + vertical, captions.\nWritten to ${shown.startsWith("..") ? written.dir : shown}`,
 		);
 		process.exit(0);
 	}

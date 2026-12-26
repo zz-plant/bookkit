@@ -811,27 +811,33 @@ export const BOOKKIT_COMMANDS: readonly BookkitCommand[] = [
 		name: "export",
 		help: {
 			summary:
-				"Writes a GitBook folder of a book, and says where the last build put\nits PDF and EPUB. With --rubric, writes an eval rubric JSON; with\n--skills, an Agent Skill pack (SKILL.md + references/); with --json,\na structured JSON knowledge bundle.",
+				"Writes a GitBook folder of a book, and says where the last build put\nits PDF and EPUB. With --rubric, writes an eval rubric JSON; with\n--skills, an Agent Skill pack (SKILL.md + references/); with --json,\na structured JSON knowledge bundle; with --film, Bloodshot film\nprojects (landscape, vertical, captions) from mechanisms and releases.",
 			usage: [
 				"bun run bookkit export [book] [--out <dir>]",
 				"bun run bookkit export [book] --rubric [--out <file>]",
 				"bun run bookkit export [book] --skills [--out <dir>]",
 				"bun run bookkit export [book] --json [--out <file>]",
+				"bun run bookkit export [book] --film [--out <dir>]",
 			],
 			options: [
 				BOOK,
 				[
 					"--out <dir>",
-					"Where to write it (defaults: exports/gitbook, exports/rubric.json,\nexports/skills/<book>, exports/book.json)",
+					"Where to write it (defaults: exports/gitbook, exports/rubric.json,\nexports/skills/<book>, exports/book.json, exports/film)",
 				],
 				["--rubric", "The corpus as an eval rubric, as JSON"],
 				["--skills", "Portable Agent Skill pack (SKILL.md + references/)"],
 				["--json", "Versioned JSON knowledge bundle + prerequisite graph"],
+				[
+					"--film",
+					"Bloodshot JSON projects + captions for each mechanism and release",
+				],
 			],
 			examples: [
 				"bun run bookkit export on-call",
 				"bun run bookkit export on-call --skills",
 				"bun run bookkit export on-call --json",
+				"bun run bookkit export on-call --film",
 				"bun run bookkit export running-hot --rubric",
 			],
 		},

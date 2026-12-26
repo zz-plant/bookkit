@@ -4,6 +4,14 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — `bookkit export --film`: Bloodshot projects from Bookkit records
+
+The owner overrode maintenance mode for this feature (`AGENTS.md`).
+
+- **`bookkit export [book] --film [--out <dir>]`** writes deterministic Bloodshot JSON projects to `apps/<book>/exports/film/` (or `--out`): a 10-second landscape and vertical mechanism explainer per mechanism, an 8-second landscape and vertical release clip per release note, SRT captions timed to each film's markers, a content-hashed `manifest.json`, and a `README.md` with the Bloodshot validate/measure/render/QA commands.
+- The generator lives in `scripts/lib/film-export.ts`; it uses `loadBookExportData` and the book's release notes, so no Bloodshot install is needed to export. Bloodshot's `project` commands run from a Bloodshot checkout.
+- **Migration:** none.
+
 ## 2026-12-26 — Static only: translations, versioned routes, and server-runtime surfaces removed
 
 The owner overrode maintenance mode for these removals (`AGENTS.md`).

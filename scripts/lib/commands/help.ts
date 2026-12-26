@@ -140,6 +140,8 @@ Preview and publish
   export [book] --rubric [--out <file>]     the book's corpus as an eval rubric: one criterion per mechanism,
                                             and your rulings as labelled pairs (default:
                                             apps/<book>/exports/rubric.json)
+  export [book] --film [--out <dir>]        Bloodshot film projects (landscape + vertical) and SRT captions
+                                            for each mechanism and release note (apps/<book>/exports/film)
   publish [book] [--dry-run] [--records]  move a book from draft to published: checks it with release
                                             rules first, then sets status: "published" in book.config.ts;
                                             --records also marks its draft records published

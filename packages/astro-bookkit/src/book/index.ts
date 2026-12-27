@@ -138,12 +138,7 @@ export {
 	readSectionPath,
 	readSectionTitles,
 } from "./read-routes";
-export type { BookVersionEntryOptions } from "./releases";
-export {
-	createBookVersionEntries,
-	createBookVersionEntriesFromReleaseModules,
-	createReleaseNotesFromModules,
-} from "./releases";
+export { createReleaseNotesFromModules } from "./releases";
 export type {
 	BookRuntime,
 	BookRuntimeConfig,

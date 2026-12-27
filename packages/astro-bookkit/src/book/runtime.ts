@@ -17,7 +17,6 @@ import {
 	createBookExportHelpersFromConfig,
 } from "./exports";
 import { getOgImageForPath } from "./og";
-import type { BookVersionEntryOptions } from "./releases";
 
 type BookRuntimeConfig = {
 	slug: string;
@@ -38,18 +37,15 @@ type BookRuntimeConfig = {
 export type CreateBookRuntimeOptions = {
 	bookConfig: BookRuntimeConfig;
 	modules: BookEntrypointModules;
-	releaseNotes?: BookVersionEntryOptions;
 };
 
 export const createBookRuntime = ({
 	bookConfig,
 	modules,
-	releaseNotes,
 }: CreateBookRuntimeOptions) => {
 	const bookEntryPoints = createBookEntryPointsFromModules(modules);
 	const releaseHelpers = createReleaseNoteHelpers(
 		bookEntryPoints.releaseModules,
-		releaseNotes,
 	);
 	// Exports carry every record type and describe the latest release.
 	const exportHelpers = createBookExportHelpersFromConfig({
@@ -72,7 +68,6 @@ export const createBookRuntime = ({
 		bookEntryPoints,
 		releaseModules: releaseHelpers.releaseModules,
 		getReleaseNotes: releaseHelpers.getReleaseNotes,
-		getVersionEntries: releaseHelpers.getVersionEntries,
 		getOgImageForPath,
 		chapterExportSlugs,
 		getBookExportBundle: exportHelpers.getBookExportBundle,

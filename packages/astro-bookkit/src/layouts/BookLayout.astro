@@ -41,9 +41,6 @@ const {
 	twitterImageAlt,
 	structuredData,
 	robots,
-	versionArchivePath = "/versions",
-	versionArchiveNoindex = true,
-	enableAuthorTools,
 	renderState: precomputedRenderState,
 } = Astro.props;
 
@@ -75,9 +72,6 @@ const renderState: BookLayoutRenderState =
 			robots,
 		},
 		requestPathname: Astro.url.pathname,
-		versionEntries: [],
-		versionArchivePath,
-		versionArchiveNoindex,
 	});
 
 const shouldLoadMermaidRuntime = hasMermaid ?? renderState.hasMermaid;
@@ -126,13 +120,11 @@ const shouldLoadMermaidRuntime = hasMermaid ?? renderState.hasMermaid;
       <ReadingProgressBar />
       <SiteHeader
         bookTitle={bookTitle}
-        versionBadgeLabel={renderState.version.currentVersionIsLatest ? null : renderState.version.badgeLabel}
         isReadRoute={renderState.routes.isReadRoute}
         isDownloadsRoute={renderState.routes.isDownloadsRoute}
         isReadDetailRoute={renderState.routes.isReadDetailRoute}
         currentPath={renderState.routes.requestPathname}
         sectionPath={renderState.routes.normalizedPath}
-        enableAuthorTools={enableAuthorTools ?? import.meta.env.DEV}
       />
       <main id="main-content" class="site-main" tabindex="-1">
         <slot />

@@ -1,6 +1,5 @@
 export {
 	buildReleaseNotesPageProps,
-	buildVersionArchivePageProps,
 	createBookExportGetHandler,
 	createChapterExportHandlers,
 	createSearchIndexGetHandler,
@@ -30,7 +29,6 @@ export type {
 	BookReadHubConfig,
 	BookRuntime,
 	BookRuntimeConfig,
-	BookVersionEntryOptions,
 	ChapterModule,
 	ChapterPageCopy,
 	CreateBookLayoutRenderStateOptions,
@@ -83,8 +81,6 @@ export {
 	createBookLayoutState,
 	createBookMiddleware,
 	createBookRuntime,
-	createBookVersionEntries,
-	createBookVersionEntriesFromReleaseModules,
 	createChapterExportSlugs,
 	createDefaultReadHubSections,
 	createReadHubSectionSummaries,
@@ -226,11 +222,6 @@ export {
 	createReleaseNotesRss,
 	createReleaseNotesRssResponse,
 } from "./releases/rss";
-export type { BookVersionEntry } from "./releases/versions";
-export {
-	createVersionEntries,
-	versionHref,
-} from "./releases/versions";
 export {
 	type AuthoredFrontmatter,
 	type ChapterFrontmatter,
@@ -260,7 +251,6 @@ export type {
 	BookSitemapOptions,
 } from "./seo/book";
 export {
-	AUTHOR_ONLY_PATHS,
 	createBookRobotsTxt,
 	createBookSitemapEntries,
 	DEFAULT_BOOK_SITEMAP_PATHS,

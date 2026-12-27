@@ -1,13 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import type { BookVersionEntry } from "../releases/versions";
 import { createBookLayoutRenderState, createBookLayoutState } from "./layout";
 
 describe("book layout state", () => {
 	it("drops the trailing slash and keeps the page's canonical path", () => {
-		const versionEntries: BookVersionEntry[] = [
-			{ version: "1.0.0" },
-			{ version: "2.0.0", isLatest: true },
-		];
 		const state = createBookLayoutState({
 			astro: {
 				props: {
@@ -24,7 +19,7 @@ describe("book layout state", () => {
 				title: "Bad People",
 				slug: "bad-people",
 			},
-			versionEntries,
+			resolvedVersion: "2.0.0",
 		});
 
 		expect(state.resolvedVersion).toBe("2.0.0");
@@ -35,51 +30,36 @@ describe("book layout state", () => {
 			"https://docs.example.com/read/chapters/compliance-traps",
 		);
 		expect(state.renderState.hasMermaid).toBe(true);
-		expect(state.renderState.version).toMatchObject({
-			hasVersions: true,
-			resolvedVersion: "2.0.0",
-			currentVersionIsLatest: true,
-			badgeLabel: "Latest",
-		});
+		expect(state.renderState.version).toEqual({ resolvedVersion: "2.0.0" });
 		expect(state.renderState.head.resolvedRobots).toBe("noindex, nofollow");
 		expect(state.renderState.head.resolvedCanonical).toBe(
 			"https://docs.example.com/read/chapters/compliance-traps",
 		);
 	});
 
-	it("marks the version archive noindex and keeps read pages as articles", () => {
+	it("keeps read pages as articles and other pages as the site", () => {
 		const renderState = createBookLayoutRenderState({
-			title: "Version archive",
+			title: "Compliance traps",
 			bookTitle: "Bad People",
 			bookVersion: "2.0.0",
 			seoProps: {
 				siteUrl: "https://docs.example.com",
-				canonicalUrl: "https://docs.example.com/versions",
+				canonicalUrl: "https://docs.example.com/read/chapters/compliance-traps",
 			},
-			requestPathname: "/versions/",
-			versionEntries: [{ version: "2.0.0", isLatest: true }],
-			versionArchivePath: "/versions",
+			requestPathname: "/read/chapters/compliance-traps/",
 		});
 
 		expect(renderState.lang).toBe("en");
 		expect(renderState.hasMermaid).toBe(false);
 		expect(renderState.routes).toMatchObject({
-			requestPathname: "/versions/",
-			normalizedPath: "/versions",
-			isArchivePage: true,
-			isReadRoute: false,
+			requestPathname: "/read/chapters/compliance-traps/",
+			normalizedPath: "/read/chapters/compliance-traps",
+			isReadRoute: true,
 			isDownloadsRoute: false,
-			isReadDetailRoute: false,
+			isReadDetailRoute: true,
 		});
-		expect(renderState.version).toMatchObject({
-			resolvedVersion: "2.0.0",
-			currentVersionIsLatest: true,
-			badgeLabel: "Latest",
-		});
-		expect(renderState.head.resolvedRobots).toBe("noindex, nofollow");
-		expect(renderState.head.resolvedCanonical).toBe(
-			"https://docs.example.com/versions",
-		);
+		expect(renderState.version).toEqual({ resolvedVersion: "2.0.0" });
+		expect(renderState.ogType).toBe("article");
 	});
 
 	it("carries the byline and the generated preview's size into page metadata", () => {
@@ -98,7 +78,6 @@ describe("book layout state", () => {
 				title: "The Crumple Zone",
 				author: { name: "Kanav Jain" },
 			},
-			versionEntries: [],
 		});
 		const { head } = state.renderState;
 

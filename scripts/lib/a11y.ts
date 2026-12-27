@@ -36,9 +36,6 @@ export const PAGE_TYPES: readonly PageType[] = [
 	{ label: "glossary term", firstUnder: "/read/glossary/" },
 	{ label: "downloads", path: "/downloads/" },
 	{ label: "release notes", path: "/release-notes/" },
-	{ label: "versions", path: "/versions/" },
-	{ label: "author tools", path: "/read/tools/" },
-	{ label: "new book", path: "/new-book/" },
 	{ label: "not found", path: "/404.html" },
 ];
 

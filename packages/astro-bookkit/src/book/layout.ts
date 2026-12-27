@@ -1,4 +1,3 @@
-import type { BookVersionEntry } from "../releases/versions";
 import { buildSeoProps, resolveBookSite, type SeoProps } from "../seo/config";
 import { canonicalPathname } from "../seo/urls";
 import {
@@ -47,19 +46,13 @@ export type BookLayoutConfig = {
 export type BookLayoutRouteState = {
 	requestPathname: string;
 	normalizedPath: string;
-	isArchivePage: boolean;
 	isReadRoute: boolean;
 	isDownloadsRoute: boolean;
 	isReadDetailRoute: boolean;
 };
 
 export type BookLayoutVersionDisplayState = {
-	entries: BookVersionEntry[];
-	hasVersions: boolean;
 	resolvedVersion?: string;
-	currentVersionIsLatest: boolean;
-	badgeLabel: string | null;
-	archivePath: string;
 };
 
 export type BookLayoutRenderState = {
@@ -76,7 +69,6 @@ export type BookLayoutRenderState = {
 
 export type BookLayoutState = {
 	seoProps: SeoProps;
-	versionEntries: BookVersionEntry[];
 	resolvedVersion?: string;
 	bookTitle: string;
 	bookKey: string;
@@ -91,15 +83,12 @@ export type CreateBookLayoutRenderStateOptions = {
 	bookVersion?: string;
 	seoProps: SeoProps;
 	requestPathname: string;
-	versionEntries: BookVersionEntry[];
-	versionArchivePath?: string;
-	versionArchiveNoindex?: boolean;
 };
 
 export type BookLayoutOptions = {
 	astro: BookLayoutAstroContext;
 	bookConfig: BookLayoutConfig;
-	versionEntries: BookVersionEntry[];
+	resolvedVersion?: string;
 };
 
 const normalizePath = (pathname: string): string =>
@@ -116,27 +105,11 @@ export const createBookLayoutRenderState = (
 		bookVersion,
 		seoProps,
 		requestPathname,
-		versionEntries,
-		versionArchivePath = "/versions",
-		versionArchiveNoindex = true,
 	} = options;
 
 	const pageTitle = title ?? bookTitle;
 	const normalizedPath = normalizePath(requestPathname || "/");
-	const hasVersions = versionEntries.length > 0;
 	const resolvedVersion = bookVersion;
-	const currentVersionEntry =
-		versionEntries.find((entry) => entry.version === resolvedVersion) ??
-		versionEntries.find((entry) => entry.isLatest);
-	const versionBadgeLabel = hasVersions
-		? currentVersionEntry?.isLatest
-			? "Latest"
-			: resolvedVersion
-				? `v${resolvedVersion}`
-				: null
-		: null;
-	const normalizedArchivePath = normalizePath(versionArchivePath);
-	const isArchivePage = normalizedPath === normalizedArchivePath;
 	const isReadRoute =
 		normalizedPath === "/read" || normalizedPath.startsWith("/read/");
 	const isDownloadsRoute = normalizedPath === "/downloads";
@@ -144,8 +117,6 @@ export const createBookLayoutRenderState = (
 
 	const head = computeLayoutMetadata({
 		robots: seoProps.robots,
-		versionArchiveNoindex,
-		isArchivePage,
 		ogTitle: seoProps.ogTitle,
 		pageTitle,
 		ogDescription: seoProps.ogDescription,
@@ -174,18 +145,10 @@ export const createBookLayoutRenderState = (
 		ogImage: seoProps.ogImage,
 		// Read detail pages are articles in a book; hubs and indexes are the site.
 		ogType: seoProps.ogType ?? (isReadDetailRoute ? "article" : "website"),
-		version: {
-			entries: versionEntries,
-			hasVersions,
-			resolvedVersion,
-			currentVersionIsLatest: Boolean(currentVersionEntry?.isLatest),
-			badgeLabel: versionBadgeLabel,
-			archivePath: versionArchivePath,
-		},
+		version: { resolvedVersion },
 		routes: {
 			requestPathname: requestPathname || "/",
 			normalizedPath,
-			isArchivePage,
 			isReadRoute,
 			isDownloadsRoute,
 			isReadDetailRoute,
@@ -197,7 +160,7 @@ export const createBookLayoutRenderState = (
 export const createBookLayoutState = (
 	options: BookLayoutOptions,
 ): BookLayoutState => {
-	const { astro, bookConfig, versionEntries } = options;
+	const { astro, bookConfig, resolvedVersion: optionVersion } = options;
 	const { props, locals, url } = astro;
 	const originalUrl =
 		typeof locals?.originalUrl === "string"
@@ -212,8 +175,7 @@ export const createBookLayoutState = (
 	const requestPathname = canonicalPathname(
 		originalUrl?.pathname ?? url.pathname,
 	);
-	const latestVersion = versionEntries.find((entry) => entry.isLatest)?.version;
-	const resolvedVersion = latestVersion ?? bookConfig.status;
+	const resolvedVersion = optionVersion ?? bookConfig.status;
 	const seoProps = buildSeoProps({
 		// An unreleased book's pages are noindex whatever site.indexable says.
 		site: resolveBookSite(bookConfig),
@@ -241,7 +203,6 @@ export const createBookLayoutState = (
 
 	return {
 		seoProps,
-		versionEntries,
 		resolvedVersion,
 		bookTitle,
 		bookKey,
@@ -253,7 +214,6 @@ export const createBookLayoutState = (
 			bookVersion: resolvedVersion,
 			seoProps,
 			requestPathname,
-			versionEntries,
 		}),
 	};
 };

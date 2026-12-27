@@ -2,9 +2,8 @@
 import BookLayout from "../layouts/BookLayout.astro";
 import { createBookLayoutState } from "../book";
 import { frameFrontDoor } from "../frames/defaults";
-import { bookConfig, getVersionEntries, getOgImageForPath } from "./runtime";
+import { bookConfig, getOgImageForPath, getReleaseNotes } from "./runtime";
 
-const versionEntries = getVersionEntries();
 const pathname = Astro.url.pathname;
 const resolvedOgImage = Astro.props.ogImage ?? getOgImageForPath(pathname);
 const layoutState = createBookLayoutState({
@@ -17,7 +16,7 @@ const layoutState = createBookLayoutState({
 		url: Astro.url,
 	},
 	bookConfig,
-	versionEntries,
+	resolvedVersion: getReleaseNotes()[0]?.version ?? bookConfig.status,
 });
 const { seoProps, resolvedVersion, bookTitle, bookKey, renderState } =
 	layoutState;

@@ -9,13 +9,11 @@ import {
 
 const {
 	bookTitle,
-	versionBadgeLabel,
 	isReadRoute,
 	isDownloadsRoute,
 	isReadDetailRoute,
 	currentPath,
 	sectionPath = currentPath ?? "/",
-	enableAuthorTools = false,
 } = Astro.props;
 
 // The running head is the short title, as at the top of a printed page; subtitles stay on the cover.
@@ -42,7 +40,6 @@ const sectionLinks = MENU_READ_SECTIONS.map((key) => ({
       <header class="site-header">
         <div class="site-brand">
           <a href="/" title={runningHead !== bookTitle ? bookTitle : undefined}>{runningHead}</a>
-          {versionBadgeLabel && <span class="version-badge">{versionBadgeLabel}</span>}
           {activeReadSectionLabel && <span class="site-brand__context">{activeReadSectionLabel}</span>}
         </div>
         <nav class:list={["site-nav", { "site-nav--in-read-detail": isReadDetailRoute }]} aria-label="Primary">
@@ -100,13 +97,6 @@ const sectionLinks = MENU_READ_SECTIONS.map((key) => ({
                 <p class="site-nav__group-label">Updates</p>
                 <a href="/release-notes" aria-keyshortcuts="g n">Release notes</a>
               </div>
-              {enableAuthorTools && (
-                <div class="site-nav__group site-nav__group--author">
-                  <p class="site-nav__group-label">For authors</p>
-                  <a href="/read/tools" aria-keyshortcuts="g a">Author tools</a>
-                  <a href="/new-book" aria-keyshortcuts="g b">Start a new book</a>
-                </div>
-              )}
               <details class="reader-settings" data-reader-settings>
                 <summary class="reader-settings__toggle">
                   Appearance

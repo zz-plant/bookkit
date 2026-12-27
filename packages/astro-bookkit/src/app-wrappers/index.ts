@@ -2,7 +2,6 @@ import type { APIRoute } from "astro";
 import type { ExportBundle, ExportRenderOptions } from "../exports";
 import { createExportResponse } from "../exports";
 import type { ReleaseNote } from "../releases/notes";
-import type { BookVersionEntry } from "../releases/versions";
 import { createBookSearchIndexEndpoint } from "../search/endpoint";
 import type { BookSearchModuleMap } from "../search/sources";
 import type {
@@ -97,43 +96,6 @@ export const createChapterExportHandlers = (options: {
 	},
 });
 
-export const buildVersionArchivePageProps = (options: {
-	book: {
-		title: string;
-		status: string;
-		slug?: string;
-		site?: BookSeoConfig;
-		author?: BookAuthor;
-	};
-	versionEntries: BookVersionEntry[];
-	requestUrl: string;
-	ogImage: string;
-	description?: string;
-}) => {
-	const latestVersion =
-		options.versionEntries.find((entry) => entry.isLatest)?.version ??
-		options.book.status;
-	const seoProps = buildSeoProps({
-		site: options.book.site,
-		requestUrl: options.requestUrl,
-		ogImage: options.ogImage,
-		description:
-			options.description ??
-			"Browse current and archived versions of the book.",
-	});
-
-	return {
-		title: `Version archive • ${options.book.title}`,
-		bookTitle: options.book.title,
-		author: options.book.author,
-		bookVersion: latestVersion,
-		bookKey: options.book.slug ?? "book",
-		versions: options.versionEntries,
-		description: seoProps.metaDescription,
-		...seoProps,
-	};
-};
-
 export const buildReleaseNotesPageProps = (options: {
 	book: {
 		title: string;
@@ -143,15 +105,12 @@ export const buildReleaseNotesPageProps = (options: {
 		author?: BookAuthor;
 	};
 	releases: ReleaseNote[];
-	versionEntries: BookVersionEntry[];
 	requestUrl: string;
 	ogImage: string;
 	rssUrl?: string;
 	description?: string;
 }) => {
-	const latestVersion =
-		options.versionEntries.find((entry) => entry.isLatest)?.version ??
-		options.book.status;
+	const latestVersion = options.releases[0]?.version ?? options.book.status;
 	const seoProps = buildSeoProps({
 		site: options.book.site,
 		requestUrl: options.requestUrl,
@@ -169,7 +128,6 @@ export const buildReleaseNotesPageProps = (options: {
 		bookKey: options.book.slug ?? "book",
 		rssUrl: options.rssUrl ?? "/release-notes.xml",
 		releases: options.releases,
-		versions: options.versionEntries,
 		description: seoProps.metaDescription,
 		subscribeLabel: "RSS feed",
 		...seoProps,

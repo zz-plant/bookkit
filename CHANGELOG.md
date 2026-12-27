@@ -4,6 +4,14 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Sunset author studio, author tools, and the version archive
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **Removed `/new-book` and `/read/tools`:** the static author studio and the author-tools link page duplicated `bookkit new` / `create-bookkit`; removed their components, routes, exports, menu links, keyboard shortcuts (`g a`, `g b`), and the read-hub "For authors" card.
+- **Removed `/versions`:** with `/v/<version>/` routes gone, the archive only linked back to release notes. Removed the page, `VersionArchivePage`, version-entry helpers, and archive display state; release notes now derive the book version from the latest release.
+- **Migration:** none for readers; book content and config are unchanged.
+
 ## 2026-12-26 — 2026 standards: license boundary, MCP conformance fixture, rollback, devcontainer
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

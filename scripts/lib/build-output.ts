@@ -4,7 +4,6 @@ import {
 	inspectEpub,
 	inspectPdf,
 } from "../../packages/astro-bookkit/src/exports/inspect";
-import { AUTHOR_ONLY_PATHS } from "../../packages/astro-bookkit/src/seo/book";
 import { decodeEntities } from "../../packages/astro-bookkit/src/utils/character-references";
 import {
 	attributeRefusal,
@@ -588,22 +587,6 @@ export const inspectBuildOutput = async ({
 		warning(
 			`Link previews use SVG (${[...vectorImages].slice(0, 3).join(", ")}), which social sites do not render. Drop the page's ogImage to use the generated PNG.`,
 		);
-	}
-
-	// Author tools are reachable but must stay out of search.
-	for (const path of AUTHOR_ONLY_PATHS) {
-		const page = pageFileFor(distDir, path);
-		if (!page) continue;
-		if (
-			!/<meta name="robots" content="[^"]*noindex/.test(
-				readFileSync(page, "utf8"),
-			)
-		) {
-			error(
-				`Author-only page ${path} is indexable. Pass robots="noindex, nofollow" to its layout.`,
-				relative(distDir, page),
-			);
-		}
 	}
 
 	// A page's content holds only the HTML content may (html-allowlist.ts),

@@ -4,6 +4,14 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Positioning narrative in README and PRODUCT
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **README:** added “Why Bookkit exists” — what it is, where it fits among authoring, docs, AI, and publishing tools, the problem it solves, why the world is worse off without it, and why it is hard to build something better.
+- **PRODUCT:** linked the narrative from positioning and recorded the ecosystem fit and moat.
+- **Migration:** none.
+
 ## 2026-12-26 — Vocabulary consistency and prompt hardening
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

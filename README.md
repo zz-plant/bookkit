@@ -28,6 +28,18 @@ It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on
 
 <sub>Real output of `bun run bookkit check` on a toolkit action broken on purpose: a 45-minute timebox, and a mechanism the On-Call Runbook doesn't define. `bun run verify`, which CI runs, fails on the same two errors.</sub>
 
+## Why Bookkit exists
+
+**What it is.** Bookkit is a compiler and governance layer for nonfiction books that name causes and give readers actions. An author writes typed MDX records; Bookkit checks their contracts, keeps mechanism identity stable across books, and compiles the same source into a reader site, PDF, EPUB, an MCP endpoint, structured JSON, and deterministic film projects.
+
+**Where it fits.** Bookkit sits between the tools an author writes in — Markdown, git, an editor, an AI agent — and the places a book is read or used: a website, print, an e-reader, a slide of video, or an agent's context window. It is adjacent to static-site generators and docs platforms (Astro/Starlight, Docusaurus, GitBook), note tools, and AI writing assistants, but those render, store, or draft pages. Bookkit compiles records whose structure, claims, and actions are checked before anything is published. It is not an editor, a CMS, a blog engine, or a general documentation generator.
+
+**The problem it solves.** The books people rely on under pressure — incident runbooks, operating procedures, field guides, arguments that end in remedies — are usually written as prose. Prose hides whether every action fits its ten-minute budget, whether a named cause has boundaries and tests, whether the overview covers the structure it promises, whether two books use the same name for the same idea, or whether an example has quietly become the definition. Editors and readers catch some of this by memory; AI makes producing plausible text cheap and the drift larger.
+
+**Why the world is worse off without it.** Operating knowledge that cannot be checked turns into plausible text. A procedure becomes a wish, a concept drifts between books and teams, and a reader in the middle of an incident cannot tell which steps are load-bearing. Without a compiler for the structure, the next wave of AI-assisted writing makes the problem faster, not better: fluent pages with no enforceable claim, no stable vocabulary, and no evidence that the action works. Bookkit keeps the claim, the action, and the words accountable, and carries them intact into every format a reader or agent uses.
+
+**Why it is hard to build something better.** Rendering Markdown is the easy part. The hard part is turning editorial judgment into checks an author will accept: durable mechanism identity across a multi-book corpus, boundaries that separate near-neighbours, a ten-minute ceiling that cannot be configured away, an error model that says how to fix the record, and a pipeline that ships one engine to web, PDF/EPUB, MCP, and film without forking per book. Copying the pipeline is possible; matching the contracts, the corpus rulings, the accumulated books, and the authorial discipline they require is the work. Bookkit is CC0 and can be forked — the durable part is the governance model and the books written under it.
+
 ## Who it is for
 
 Bookkit fits a book that names the causes behind a problem and gives the reader an action for each one: an incident runbook, an operating procedure, a field guide, or an argument for change that ends in concrete remedies. Its contracts are built for that shape:

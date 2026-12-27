@@ -15,6 +15,7 @@ import { repoRoot } from "../_lib";
 import { loadBookConfig } from "./authoring";
 import { compileFinding, compileMdx } from "./compile-mdx";
 import { loadBookContent } from "./load-book";
+import { NO_OUTSIDE_SESSION } from "./prompt-rules";
 
 /**
  * `bookkit draft`, first half: what a writer is told, and what its reply has
@@ -101,7 +102,7 @@ export const draftBrief = (input: DraftBriefInput): string => {
 		.join("\n");
 	const sections = [
 		`<!-- Written by bun run bookkit draft. Give one writer this whole brief, in a session that sees nothing else. -->
-You are drafting one chapter of a nonfiction book from its stub. Everything you need is in this message. Do not open files, run commands, or search the web.
+You are drafting one chapter of a nonfiction book from its stub. ${NO_OUTSIDE_SESSION}
 
 Your reply must be ONLY the chapter file: the frontmatter block between --- lines, then the chapter in Markdown. No prose before or after it, and no code fence around it.`,
 		`## The book

@@ -98,9 +98,11 @@ export function writeFileSafe(path: string, content: string) {
 export function slugify(raw: string): string {
 	return raw
 		.trim()
+		.normalize("NFKD")
+		.replace(/\p{M}/gu, "")
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/(^-|-$)/g, "");
+		.replace(/^-+|-+$/g, "");
 }
 
 export function readText(path: string): string {

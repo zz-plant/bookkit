@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { parseCreateArgs, USAGE } from "./args";
+import { parseCreateArgs, slugify, USAGE } from "./args";
 
 const DEFAULT_REPO_URL = "https://github.com/zz-plant/bookkit.git";
 const localRoot = resolve(import.meta.dir, "../../..");
@@ -17,12 +17,6 @@ const localRoot = resolve(import.meta.dir, "../../..");
 const hasRepoSource = (root: string) =>
 	existsSync(join(root, "scripts", "bookkit.ts")) &&
 	existsSync(join(root, "packages", "astro-bookkit", "package.json"));
-
-const slugify = (text: string): string =>
-	text
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
 
 const titleFromSlug = (slug: string): string =>
 	slug

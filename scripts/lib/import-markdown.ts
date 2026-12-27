@@ -22,6 +22,7 @@ import {
 	toMdxBody,
 	type UnsafeMarkupEntry,
 } from "../../packages/astro-bookkit/src/utils/markdown";
+import { slugify } from "../_lib";
 import { compileMdx, type MdxCompileResult } from "./compile-mdx";
 import { INDEX_NAMES, importSkipReason } from "./import-rules";
 
@@ -174,15 +175,6 @@ const sha256 = (content: string | Uint8Array) =>
 
 const text = (value: unknown): string | undefined =>
 	typeof value === "string" && value.trim() ? value.trim() : undefined;
-
-const slugify = (value: string): string =>
-	value
-		.normalize("NFKD")
-		// Accents go: "Café" becomes "cafe", not "caf".
-		.replace(/\p{M}/gu, "")
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
 
 /** Strips trailing Notion export UUIDs (` <32hex>`, `-<32hex>`, or hyphenated UUID). */
 export const stripNotionId = (value: string): string => {

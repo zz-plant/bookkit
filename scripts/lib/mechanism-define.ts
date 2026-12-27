@@ -4,6 +4,7 @@ import {
 	parseFrontmatter,
 } from "../../packages/astro-bookkit/src/utils/frontmatter";
 import { jsonInReply } from "./model-command";
+import { NO_OUTSIDE_SESSION } from "./prompt-rules";
 
 /**
  * `bookkit define`: a mechanism that has a name but no definition (what
@@ -74,7 +75,7 @@ export const definePrompt = (input: {
 	others: ReadonlyArray<{ slug: string; title: string; definition: string }>;
 }): string =>
 	`<!-- Written by bun run bookkit define. Give one writer this whole prompt, in a session that sees nothing else. -->
-You are defining one mechanism of a nonfiction book: a named idea the book argues with. Everything you need is in this message. Do not open files, run commands, or search the web.
+You are defining one mechanism of a nonfiction book: a named idea the book argues with. ${NO_OUTSIDE_SESSION}
 
 The book is "${input.bookTitle}".${input.stance ? ` It argues: ${input.stance}` : ""}
 

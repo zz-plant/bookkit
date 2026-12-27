@@ -1,5 +1,6 @@
 import { DRAFT_RULES } from "./draft-brief";
 import { jsonInReply } from "./model-command";
+import { BLIND_SESSION } from "./prompt-rules";
 
 /**
  * `bookkit draft`, second half: what a judge is asked about the candidates
@@ -41,7 +42,7 @@ export const judgeDraftsPrompt = (
 	`<!-- Written by bun run bookkit draft. Give one judge this whole prompt, in a session that sees nothing else. -->
 You are a blind judge. Everything you need is in this message.
 
-Do not open, list, or search any file or directory, do not run commands, do not search the web, and do not look at any repository. Judge only from this message.
+${BLIND_SESSION} Judge only from this message.
 
 Several writers were each given the brief below and asked to draft one chapter of a nonfiction book from its stub. Their ${drafts.length} draft${drafts.length === 1 ? "" : "s"} follow${drafts.length === 1 ? "s" : ""} the brief, under neutral ids. You do not know who wrote which. The author will publish at most one, under their own name.
 

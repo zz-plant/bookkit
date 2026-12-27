@@ -21,6 +21,8 @@ Refusals are listed in a summary with their reasons, and nothing is published un
 - **`--no-build`** publishes the `dist/` an earlier deploy run built, checked, and stamped (in `apps/<book>/.bookkit/deploy-stamp.json`) at the current commit: a real deploy, or a `--dry-run --full` of committed work. It refuses a missing, stale, or edited `dist/`; `bookkit build` does not stamp.
 - **No book named** means the current book (`bookkit use`), else every book; `--all`, or `bun run deploy`, means every book. Unknown flags exit 1.
 
+Each deploy uploads a versioned, atomic Worker version tagged with the commit. To inspect or shift traffic back to a previous version, use `bun run bookkit rollback <book> --list` and `--to <version-id>`; see the [rollback runbook](../runbooks/deploy-rollback.md).
+
 The `*.workers.dev` address works at once and is `noindex` (`public/_headers`). For your own domain, set `site.url` to it and add `"routes": [{ "pattern": "<domain>", "custom_domain": true }]` to the book's `wrangler.jsonc`; the next deploy attaches the domain, whose zone must be on your Cloudflare account.
 
 ## Deploy from CI

@@ -46,7 +46,7 @@ jobs:
           bun-version-file: package.json
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
 
       # Link-preview images are cached by content (seo/og-render.ts), so a
       # build re-renders only the cards whose page changed. The key changes
@@ -115,7 +115,7 @@ jobs:
           bun-version-file: package.json
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
 
       - name: Name the Playwright version
         id: playwright
@@ -180,7 +180,7 @@ jobs:
           bun-version-file: package.json
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
 
       - name: Name the embedding model
         id: model
@@ -222,14 +222,14 @@ jobs:
           bun-version-file: package.json
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
 
       - name: Scaffold a standalone project
         run: bun run packages/create-bookkit/src/index.ts "$RUNNER_TEMP/field-notes" --title "Field Notes"
 
       - name: Install the project
         working-directory: ${{ runner.temp }}/field-notes
-        run: bun install
+        run: bun install --ignore-scripts --minimum-release-age=604800
 
       # A new project builds with no [WARN] line, so any warning fails the job:
       # a dependency bump that brings one back (mermaid 11.17's chunk size, say)

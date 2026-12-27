@@ -150,6 +150,8 @@ Preview and publish
                                             none; --dry-run skips the engine's tests (--full runs them);
                                             no book: the current one, or all; --all for every book
                                             (bun run bookkit deploy --help for every option)
+  rollback <book> --list | --to <version>   list a book's Worker deployments or shift traffic back to
+                                            a previous version (instant, atomic static-assets rollback)
 
 Diagnose
   triage "<symptom>" [book] [--semantic]    match an incident to the book's mechanisms, ask the question

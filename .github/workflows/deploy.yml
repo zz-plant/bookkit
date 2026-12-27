@@ -87,7 +87,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.current.outputs.skip != 'true'
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
 
       # The same link-preview cache as CI (see ci.yml). Restored from main's
       # own runs only: caches saved by pull requests are not visible here.

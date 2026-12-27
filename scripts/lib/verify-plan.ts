@@ -80,7 +80,12 @@ const validateGate = (book: string, why: string): Gate => ({
  * Gates a standalone project (create-bookkit) has nothing for: it installs no
  * Biome, vendors no engine tests, and has no architecture doc.
  */
-export const WORKSPACE_ONLY_GATES = ["biome", "test", "architecture"];
+export const WORKSPACE_ONLY_GATES = [
+	"biome",
+	"test",
+	"architecture",
+	"licenses",
+];
 
 /**
  * The tests `--quick` runs instead of the whole suite: the engine's own tests
@@ -149,6 +154,12 @@ const planWorkspaceGates = (
 			},
 			{ id: "test", label: "tests", why: "all", commands: [bun("test")] },
 			{
+				id: "licenses",
+				label: "licenses",
+				why: "dependency boundary",
+				commands: [bun("check:licenses")],
+			},
+			{
 				id: "separation",
 				label: "separation",
 				why: "all books",
@@ -214,6 +225,14 @@ const planWorkspaceGates = (
 
 	const rootConfig = any(ROOT_CONFIG);
 	const engine = any(ENGINE) || rootConfig;
+	if (rootConfig) {
+		add({
+			id: "licenses",
+			label: "licenses",
+			why: "lockfile or package config changed",
+			commands: [bun("check:licenses")],
+		});
+	}
 	const appCode = booksMatching(APP).filter((book) =>
 		changed.some(
 			(file) =>

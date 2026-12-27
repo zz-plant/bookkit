@@ -123,9 +123,9 @@ Requirements:
 | `apps/<book>/**` outside content (config, pages) | `format + lint`, `types`, `validate <book>`, `shims`, `build <book>` |
 | `docs/architecture.md` | `architecture doc` |
 | `TODOS.md` | `todos` |
-| `package.json`, `bun.lock`, `tsconfig.base.json`, `biome.json`, `.github/**` | `format + lint`, `types`, `tests`, `shims`, `architecture doc`, `build on-call` |
+| `package.json`, `bun.lock`, `tsconfig.base.json`, `biome.json`, `.github/**` | `format + lint`, `licenses`, `types`, `tests`, `shims`, `architecture doc`, `build on-call` |
 | other prose (`README.md`, `docs/**`) | nothing |
-| `--all` (what CI runs) | `format + lint`, `types`, `tests`, `separation`, `architecture doc`, `todos`, `shims`, `validate <book>`, `mechanisms across books`, `named concepts`, `build every book` |
+| `--all` (what CI runs) | `format + lint`, `types`, `tests`, `licenses`, `separation`, `architecture doc`, `todos`, `shims`, `validate <book>`, `mechanisms across books`, `named concepts`, `build every book` |
 
 <!-- verify:matrix:end -->
 

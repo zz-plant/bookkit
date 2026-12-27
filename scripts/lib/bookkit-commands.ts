@@ -908,6 +908,27 @@ export const BOOKKIT_COMMANDS: readonly BookkitCommand[] = [
 		},
 	},
 	{ name: "deploy", help: { script: "deploy.ts" } },
+	{
+		name: "rollback",
+		help: {
+			summary:
+				"Lists a book's Cloudflare Worker deployments, or rolls back to a\nprevious version. Static assets deploy atomically, so a rollback is an\ninstant traffic shift.",
+			usage: [
+				"bun run bookkit rollback <book> --list",
+				"bun run bookkit rollback <book> --to <version-id> [--message <text>]",
+			],
+			options: [
+				BOOK,
+				["--list", "List recent deployments and version IDs"],
+				["--to <version-id>", "Roll back to this Worker version ID"],
+				["--message <text>", "The reason recorded on the rollback"],
+			],
+			examples: [
+				"bun run bookkit rollback on-call --list",
+				"bun run bookkit rollback on-call --to 4e515736-3b80-4694-82bc-6c15a9c3d77b",
+			],
+		},
+	},
 	{ name: "mcp", help: { script: "mcp-server.ts" } },
 	{
 		name: "upgrade",

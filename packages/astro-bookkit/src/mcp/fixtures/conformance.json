@@ -1,0 +1,142 @@
+{
+	"schemaVersion": 1,
+	"$comment": "Deterministic MCP conformance fixture: pins each tool name, safety class, side-effect level, and idempotency. Update only with a reviewed MCP boundary change.",
+	"tools": [
+		{
+			"name": "bookkit.create_book",
+			"safety": "requires_guard",
+			"sideEffectLevel": "local-write",
+			"idempotent": false,
+			"idempotencyGuarantee": "non-idempotent",
+			"expectedRuntimeClass": "moderate"
+		},
+		{
+			"name": "bookkit.read_book",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "instant"
+		},
+		{
+			"name": "bookkit.list_books",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "short"
+		},
+		{
+			"name": "bookkit.list_content",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "instant"
+		},
+		{
+			"name": "bookkit.list_skills",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "instant"
+		},
+		{
+			"name": "bookkit.list_mechanisms",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "instant"
+		},
+		{
+			"name": "bookkit.validate_book",
+			"safety": "read_only",
+			"sideEffectLevel": "local-read/compute",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-retry-after-remediation",
+			"expectedRuntimeClass": "long"
+		},
+		{
+			"name": "bookkit.compile_book",
+			"safety": "mutating",
+			"sideEffectLevel": "local-write",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "moderate"
+		},
+		{
+			"name": "bookkit.export_book",
+			"safety": "mutating",
+			"sideEffectLevel": "local-write",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "moderate"
+		},
+		{
+			"name": "bookkit.check_separation",
+			"safety": "read_only",
+			"sideEffectLevel": "local-read/compute",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-retry-after-remediation",
+			"expectedRuntimeClass": "moderate"
+		},
+		{
+			"name": "bookkit.check_corpus",
+			"safety": "read_only",
+			"sideEffectLevel": "local-read/compute",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "moderate"
+		},
+		{
+			"name": "bookkit.find_similar_mechanisms",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "short"
+		},
+		{
+			"name": "bookkit.get_content_contract",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "instant"
+		},
+		{
+			"name": "bookkit.check_content",
+			"safety": "read_only",
+			"sideEffectLevel": "read-only",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "short"
+		},
+		{
+			"name": "bookkit.write_content",
+			"safety": "requires_guard",
+			"sideEffectLevel": "local-write",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-retry-after-remediation",
+			"expectedRuntimeClass": "short"
+		},
+		{
+			"name": "bookkit.status",
+			"safety": "read_only",
+			"sideEffectLevel": "local-read/compute",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "short"
+		},
+		{
+			"name": "bookkit.bets",
+			"safety": "read_only",
+			"sideEffectLevel": "local-read/compute",
+			"idempotent": true,
+			"idempotencyGuarantee": "idempotent-safe-retry",
+			"expectedRuntimeClass": "short"
+		}
+	]
+}

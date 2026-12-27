@@ -44,7 +44,7 @@ runs:
 
     - name: Install Bookkit CLI dependencies
       shell: bash
-      run: bun install --frozen-lockfile --ignore-scripts
+      run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
       working-directory: ${{ github.action_path }}
 
     - name: Run Bookkit check

@@ -12,10 +12,12 @@ describe("home page copy", () => {
 		expect(
 			resolveBookHomeCopy({
 				kicker: "Runbook",
+				proof: "Every action has an owner and a drill.",
 				mechanismsCard: { title: "Find the pattern" },
 			}),
 		).toEqual({
 			kicker: "Runbook",
+			proof: "Every action has an owner and a drill.",
 			mechanismsCard: {
 				title: "Find the pattern",
 				description: defaultBookHomeCopy.mechanismsCard.description,

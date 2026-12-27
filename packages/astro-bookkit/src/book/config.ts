@@ -27,6 +27,11 @@ export type RelatedBook = {
 export type BookHomeConfig = {
 	/** A short label above the title, such as "Field guide". Empty for none. */
 	kicker?: string;
+	/**
+	 * One quiet sentence of proof under the home page's lede, shown with the
+	 * release version, date, and counts in the apparatus voice.
+	 */
+	proof?: string;
 	/** The "Where to start" card that opens the mechanisms index. */
 	mechanismsCard?: {
 		title?: string;

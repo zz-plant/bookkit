@@ -15,6 +15,8 @@
 
 Bookkit compiles a nonfiction book, written as MDX files, into a website with search, a PDF, an EPUB, and an MCP endpoint for AI agents. Each file is a typed record (a chapter, a mechanism, an action, an example, or a glossary entry), and Bookkit checks every record against its contract before it builds or publishes the book.
 
+This repository carries five example books that compile to reader sites, PDFs, and EPUBs, and the same records export as deterministic Bloodshot film projects (`bun run bookkit export <book> --film`).
+
 It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on [Astro](https://astro.build). There is no editor and no CMS: you edit files, run `bun run bookkit`, and commit with git.
 
 > **The book as software.**

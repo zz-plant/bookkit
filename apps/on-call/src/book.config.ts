@@ -76,6 +76,7 @@ export const bookConfig = {
 	// Copy on the home page.
 	home: {
 		kicker: "Runbook",
+		proof: "Every action has an owner, a drill, and an escalation.",
 		mechanismsCard: {
 			title: "Find the pattern",
 			description:

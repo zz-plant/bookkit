@@ -4,6 +4,16 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Developer setup and editor defaults
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **`bun run setup`:** falls back to the `bun` on `PATH` with a clear message when `mise` is absent, then prints the next step (`bun run bookkit`) and the optional browser install (`bun run setup:browser`).
+- **`bun run setup:browser`:** installs Playwright's Chromium once for `check:a11y` and `test:browser`; README and CONTRIBUTING point to it.
+- **Devcontainer:** runs `bun run prepare` after install so the pre-commit hook is active.
+- **`.editorconfig`:** matches Biome's tab/UTF-8/LF defaults for editors outside the devcontainer.
+- **Migration:** none.
+
 ## 2026-12-26 — Factor out MCP metadata, CLI help checks, slug helpers, and film scaffolding
 
 The owner overrode maintenance mode for this cleanup (`AGENTS.md`).

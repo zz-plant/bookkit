@@ -8,11 +8,11 @@ For commands see [`README.md`](./README.md), and for what each check enforces, [
 
 ## Fast-start workflow
 
-1. Install dependencies: `bun install` (this also installs the pre-commit hook).
+1. Install dependencies: `bun run setup` with mise (or `bun install`; both install the pre-commit hook), or open the `.devcontainer/`.
 2. Make a focused change.
 3. Run `bun run verify`. It reads what changed since `origin/main` and runs the checks those paths need (table below), reporting content findings only for the files you touched. `--all` runs every gate and counts each check's warnings (`--warnings` lists them). The gates live in one list, `scripts/lib/verify-plan.ts`; CI runs `verify --all` and the other jobs under [CI](#ci). `--list` shows the plan; `--json` is for agents; `--quick` is for iterating: the same checks with only the tests beside the change, so run it without the flag before you commit. On GitHub Actions, findings with a file also annotate the PR.
 4. Release rules follow each book's `status`, so `verify` already applies them to a published or stable book. `bun run validate:release` is an alias of `bun run validate`, and `check:upgrade` runs a subset of `verify --all`.
-5. If you changed the reader UI (`components/`, `layouts/`, `styles/`, or a page template), run `bun run check:a11y`. It builds every book and runs axe-core over each page type in light and dark, at desktop and phone widths, failing on serious or critical violations. It needs Playwright's Chromium once: `bunx playwright install chromium`. If you changed search, the reading keys, or a script that shows text the book did not write (the address, what the browser stores), also run `bun run test:browser`, which drives search and the reading keys by keyboard and checks that such text shows as text. CI runs both in their own job.
+5. If you changed the reader UI (`components/`, `layouts/`, `styles/`, or a page template), run `bun run check:a11y`. It builds every book and runs axe-core over each page type in light and dark, at desktop and phone widths, failing on serious or critical violations. It needs Playwright's Chromium once: `bun run setup:browser`. If you changed search, the reading keys, or a script that shows text the book did not write (the address, what the browser stores), also run `bun run test:browser`, which drives search and the reading keys by keyboard and checks that such text shows as text. CI runs both in their own job.
 
 ### Pre-flight: classify the change before coding
 

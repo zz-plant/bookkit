@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Reader-facing copy cleanup
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **Authoring jargon removed from reader pages:** On-Call’s bounded-escalation mechanism no longer mentions `frontmatter`; the drills chapter says “toolkit action” and names controls without referencing the CLI compliance matrix; draft notes no longer talk about stable mechanism contracts; stub chapters say “in progress” instead of “outline.”
+- **Release notes rewritten for readers:** removed “frame”/“control mechanisms” and editorial progress language from On-Call, Bad People, Match Day to July 1, Crumple Zone, and Running Hot release notes.
+- **Match Day to July 1 example:** the Ohio defaults caveat is phrased as a national-assumption qualification, not “placeholders.”
+- **Migration:** none.
+
 ## 2026-12-26 — Sunset author studio, author tools, and the version archive
 
 The owner overrode maintenance mode for this cleanup (`AGENTS.md`).

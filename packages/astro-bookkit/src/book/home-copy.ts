@@ -15,7 +15,7 @@ export const defaultBookHomeCopy: BookHomeCopy = {
 	proof: "",
 	mechanismsCard: {
 		title: "Browse the mechanisms",
-		description: "The named patterns this book explains.",
+		description: "The named mechanisms this book explains.",
 	},
 };
 

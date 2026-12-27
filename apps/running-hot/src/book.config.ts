@@ -94,7 +94,7 @@ export const bookConfig = {
 	home: {
 		kicker: "Field guide",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description: "Find where the heat is landing and who is absorbing it.",
 		},
 	},
@@ -115,7 +115,7 @@ export const bookConfig = {
 				funnelStep: "quickstart_chapter_first",
 			},
 			{
-				title: "Find the pattern",
+				title: "Find the mechanism",
 				description:
 					"Already feeling the heat? Start with the mechanism that matches.",
 				href: "/read/mechanisms",
@@ -124,7 +124,7 @@ export const bookConfig = {
 		],
 	},
 	mechanismsIndex: {
-		lede: "Patterns that push institutional heat onto people, and how to recognize each one.",
+		lede: "Mechanisms that push institutional heat onto people, and how to recognize each one.",
 	},
 	// Linked from the home page under "Other books".
 	relatedBooks: [

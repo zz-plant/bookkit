@@ -28,7 +28,12 @@ const hasMixedStatus =
 	new Set(chapterItems.map((item) => item.status)).size > 1;
 const listedChapters = chapterItems.map(({ status, ...item }) => ({
 	...item,
-	eyebrow: hasMixedStatus && status !== "published" ? status : null,
+	eyebrow:
+		hasMixedStatus && status !== "published"
+			? status === "draft"
+				? "in progress"
+				: status
+			: null,
 }));
 const draftCount = chapterItems.filter(
 	(item) => item.status === "draft",

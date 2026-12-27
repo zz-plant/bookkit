@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Vocabulary consistency and prompt hardening
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Reader vocabulary:** `/read` is titled “Reading hub” everywhere; “toolkit action” replaces “ten-minute action”/“tool” in home counts, MCP prompts, release notes, and docs; “mechanism” replaces “pattern” in home/hub/index copy; draft chapters uniformly say “in progress”; Running Hot says “examples” instead of “case files”; triage says “No matching action yet.”
+- **MCP prompts:** `run_tool` checks the trigger before starting even when a situation is supplied; `apply_mechanism` asks for missing facts, allows an inconclusive verdict, and names its output lines; `draft_chapter` requires plain Markdown, the book’s voice, and no web search.
+- **`definePrompt`:** a duplicate mechanism now returns `{"duplicateOf":"<slug>","reason":"..."}`; `define` refuses to write it instead of putting “this is X under another name” into the definition.
+- **Migration:** none.
+
 ## 2026-12-26 — Reader-facing copy cleanup
 
 The owner overrode maintenance mode for this cleanup (`AGENTS.md`).

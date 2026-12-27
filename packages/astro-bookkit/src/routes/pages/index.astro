@@ -40,7 +40,7 @@ const proofParts = [
 		? plural(mechanismEntries.length, "mechanism", "mechanisms")
 		: null,
 	toolkitEntries.length > 0
-		? plural(toolkitEntries.length, "ten-minute action", "ten-minute actions")
+		? plural(toolkitEntries.length, "toolkit action", "toolkit actions")
 		: null,
 	home.proof.trim() || null,
 ].filter((part): part is string => Boolean(part));

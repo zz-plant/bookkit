@@ -39,6 +39,8 @@ describe("getPrompt", () => {
 		expect(prompt.indexOf("Run each of its tests")).toBeLessThan(
 			prompt.indexOf("Only then say whether it applies"),
 		);
+		expect(prompt).toContain("inconclusive");
+		expect(prompt).toContain("Verdict:");
 	});
 
 	it("walks a tool one step at a time, asking for the situation when none is given", () => {
@@ -47,6 +49,16 @@ describe("getPrompt", () => {
 		);
 		expect(prompt).toContain('- "Ask when."');
 		expect(prompt).toContain("First ask me what I want to use it on");
+		expect(prompt).toContain("check my situation against the action's trigger");
+		const withSituation = text(
+			getPrompt(options, "bookkit.run_tool", {
+				tool: "ask-for-a-date",
+				situation: "I need to ask for a deadline.",
+			}),
+		);
+		expect(withSituation).toContain(
+			"First check my situation against the action's trigger",
+		);
 	});
 
 	it("drafts through check_content and writes only when told", () => {
@@ -56,6 +68,8 @@ describe("getPrompt", () => {
 		expect(prompt).toContain("bookkit.check_content");
 		expect(prompt).toContain("only when I say to");
 		expect(prompt).toContain("A stall is chosen.");
+		expect(prompt).toContain("plain Markdown only");
+		expect(prompt).toContain("do not search the web");
 	});
 
 	it("names what is missing, and the entries a misnamed one could be", () => {

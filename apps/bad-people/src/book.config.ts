@@ -87,9 +87,9 @@ export const bookConfig = {
 	home: {
 		kicker: "Field guide",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description:
-				"Match what’s happening to a named pattern, then pick a small, reversible response.",
+				"Match what’s happening to a named mechanism, then pick a small, reversible response.",
 		},
 	},
 	readHub: {
@@ -118,7 +118,7 @@ export const bookConfig = {
 		],
 	},
 	mechanismsIndex: {
-		lede: "Patterns that explain how harm stays normalized, and how to recognize each one.",
+		lede: "Mechanisms that explain how harm stays normalized, and how to recognize each one.",
 		urgency: {
 			"delay-as-force": "urgent",
 			"compliance-trap": "urgent",

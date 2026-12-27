@@ -202,7 +202,7 @@ export const createDefaultReadHubSections = (
 	},
 	{
 		title: "Mechanisms",
-		description: "Named patterns and how to recognize them.",
+		description: "Named mechanisms and how to recognize them.",
 		href: readRoutes.mechanisms,
 		count: stats.mechanisms.count,
 		sectionKey: "mechanisms",

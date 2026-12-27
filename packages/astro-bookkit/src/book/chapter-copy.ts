@@ -37,8 +37,8 @@ export const chapterPositionLabel = (number: number, total: number): string =>
  */
 export const draftCopy = {
 	book: "This book is a draft.",
-	allChapters: "These chapters are drafts",
-	someChapters: "Some chapters are drafts",
+	allChapters: "These chapters are still in progress",
+	someChapters: "Some chapters are still in progress",
 	meaning:
 		"This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.",
 } as const;

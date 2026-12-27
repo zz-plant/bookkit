@@ -39,7 +39,7 @@ const readHubConfig = readHubConfigFor(
 		: undefined,
 );
 ---
-<BaseLayout title={bookPageTitle("Read", bookConfig.title)}>
+<BaseLayout title={bookPageTitle("Reading hub", bookConfig.title)}>
   <ReadHub {...readHubConfig} sections={sections} releaseFilterPlacement="intro">
     <ResumeReading slot="status" chapters={chapterLinks} />
     <DraftBookNote slot="status" status={bookConfig.status} />

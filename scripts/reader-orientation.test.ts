@@ -110,7 +110,7 @@ describe("reader orientation", () => {
 			index.indexOf(">Overview<"),
 		);
 		expect(page("read/chapters/low-water")).toMatch(
-			/<div class="eyebrow">Chapter 1 of 2 · 1 min read · draft<\/div>\s*<h1/,
+			/<div class="eyebrow">Chapter 1 of 2 · 1 min read · in progress<\/div>\s*<h1/,
 		);
 		expect(page("read/chapters/overview")).toContain(
 			'<div class="eyebrow">Chapter 2 of 2 · in progress</div>',
@@ -153,7 +153,7 @@ describe("reader orientation", () => {
 
 	it("titles section indexes with the book's short title, as detail pages are", () => {
 		for (const [path, name] of [
-			["read", "Read"],
+			["read", "Reading hub"],
 			["read/chapters", "Chapters"],
 			["read/mechanisms", "Mechanisms"],
 			["read/toolkit", "Toolkit"],

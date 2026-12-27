@@ -86,7 +86,7 @@ ${input.evidence.length > 0 ? input.evidence.map(({ file, sentence }) => `- ${fi
 
 ## The book's other mechanisms
 
-Yours must be a different idea from each of these. If it is one of them under another name, say so in the definition instead of defining it.
+Yours must be a different idea from each of these. If it is one of them under another name, do not define it: return the duplicate form below and stop.
 
 ${input.others.length > 0 ? input.others.map((m) => `- ${m.title}: ${m.definition}`).join("\n") : "None yet."}
 
@@ -99,8 +99,9 @@ ${input.others.length > 0 ? input.others.map((m) => `- ${m.title}: ${m.definitio
 5. tests: up to three checks a reader can run to tell whether it is active.
 6. No statistics, studies, quotations, dates, laws, or named people or organisations. Plain, short declarative sentences.
 
-Your final message must be ONLY a JSON object of this form:
+Your final message must be ONLY a JSON object of one of these forms:
 {"definition":"…","is":["…"],"isNot":["…"],"predictions":["…"],"tests":["…"]}
+{"duplicateOf":"<slug>","reason":"<why it is the same idea>"}
 No prose before or after the JSON.
 `;
 
@@ -115,9 +116,20 @@ const strings = (value: unknown): string[] =>
 /** A writer's reply as the fields it defines, or why it is not one. */
 export const readDefinition = (
 	text: string,
-): DefinedFields | { error: string } => {
+):
+	| DefinedFields
+	| { duplicateOf: string; reason?: string }
+	| { error: string } => {
 	const parsed = jsonInReply(text) as Record<string, unknown> | undefined;
 	if (!parsed) return { error: "the reply holds no JSON object" };
+	if (typeof parsed.duplicateOf === "string" && parsed.duplicateOf.trim()) {
+		return {
+			duplicateOf: parsed.duplicateOf.trim(),
+			...(typeof parsed.reason === "string" && parsed.reason.trim()
+				? { reason: parsed.reason.trim() }
+				: {}),
+		};
+	}
 	const fields: DefinedFields = {
 		definition:
 			typeof parsed.definition === "string" ? parsed.definition.trim() : "",

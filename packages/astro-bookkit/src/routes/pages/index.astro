@@ -5,7 +5,8 @@ import RelatedBooks from "../../components/RelatedBooks.astro";
 import DraftBookNote from "../../components/DraftBookNote.astro";
 import ResumeReading from "../../components/ResumeReading.astro";
 import { contentEntries } from "../../utils/content-index";
-import { bookEntryPoints, bookConfig } from "../runtime";
+import { bookEntryPoints, bookConfig, getReleaseNotes } from "../runtime";
+import { formatReleaseDate } from "../../releases/notes";
 import { frameFrontDoor } from "../../frames/defaults";
 import {
 	actionsByTrigger,
@@ -29,6 +30,20 @@ const toolkitEntries = contentEntries(bookEntryPoints.contentModules.toolkit);
 const glossaryEntries = contentEntries(bookEntryPoints.contentModules.glossary);
 const exampleEntries = contentEntries(bookEntryPoints.contentModules.examples);
 const metaDescription = config.site.defaultMeta?.description;
+const latestRelease = getReleaseNotes()[0];
+const plural = (count: number, one: string, many: string) =>
+	`${count} ${count === 1 ? one : many}`;
+const proofParts = [
+	latestRelease?.version ? `v${latestRelease.version}` : null,
+	latestRelease?.date ? formatReleaseDate(latestRelease.date) : null,
+	mechanismEntries.length > 0
+		? plural(mechanismEntries.length, "mechanism", "mechanisms")
+		: null,
+	toolkitEntries.length > 0
+		? plural(toolkitEntries.length, "ten-minute action", "ten-minute actions")
+		: null,
+	home.proof.trim() || null,
+].filter((part): part is string => Boolean(part));
 // A frame whose front door is `actions` (runbook) leads with every action
 // under the situation that calls for it. With no action yet, it falls back to
 // the reading front door.
@@ -100,6 +115,9 @@ const startLinks = [
       <h1>{bookConfig.title}</h1>
       {config.author && <p class="hero-byline">by {config.author.name}</p>}
       {metaDescription && <p class="lede">{metaDescription}</p>}
+      {proofParts.length > 0 && (
+        <p class="home-proof">{proofParts.join(" · ")}</p>
+      )}
     </div>
     <ResumeReading chapters={chapterLinksInReadingOrder(chapterEntries)} />
     <DraftBookNote status={config.status} />
@@ -145,7 +163,7 @@ const startLinks = [
     </section>
   )}
 
-  {!leadsWithActions && stats.length > 0 && (
+  {stats.length > 0 && (
     <nav class="inside-line content-block" aria-label="What’s inside">
       {stats.map((stat) => (
         <a href={stat.href}>

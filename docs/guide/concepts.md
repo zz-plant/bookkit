@@ -58,7 +58,7 @@ Errors exit 1 whatever the status; `bun run validate:release` is an alias of `bu
 | `site.url` | The published address: canonical links, the sitemap, `robots.txt`, and the exports' links use it. |
 | `site.indexable` | `false` keeps a published book out of search engines and fails the release check. |
 | `site.minIndexableWords` | Chapters with less prose than this (default 60; `0` turns it off) stay readable but are `noindex` and left out of the sitemap and search. |
-| `home` | The home page's `kicker` and its mechanisms card (`mechanismsCard: { title, description }`). |
+| `home` | The home page's `kicker`, one quiet `proof` sentence shown with the release version, date, and counts, and its mechanisms card (`mechanismsCard: { title, description }`). |
 | `readHub` | The reading hub's `lede` and its "Where to start" cards (`quickStartCards: [{ title, description, href, recommended?, funnelStep?, eyebrow? }]`). Leave the cards out for the defaults: About this book, the chapters in order, and "Start with chapter 1: <title>". |
 | `mechanismsIndex` | The mechanisms index's `lede`, and an `urgency` per mechanism slug (`urgent`, `high-leverage`, or `stabilize`) that orders the list and adds filters. A slug that names no mechanism is a warning in a draft and an error once published. |
 | `relatedBooks` | `[{ title, href, description? }]`, listed as "Other books" on the home page. |

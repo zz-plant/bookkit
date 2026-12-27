@@ -4,6 +4,15 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Home page proof line and counts on runbook books
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Home page proof line:** `home.proof` in `book.config.ts` adds one quiet sentence under the home lede, alongside the latest release version and date, mechanism count, and ten-minute action count in the apparatus voice. On-Call sets "Every action has an owner, a drill, and an escalation."
+- **Runbook home counts:** the "What's inside" stats line now shows on runbook home pages too, instead of being hidden when the page leads with actions.
+- **README:** names what the repository carries today — five example books compiled to sites/PDFs/EPUBs, and deterministic Bloodshot film projects from the same records.
+- **Migration:** none.
+
 ## 2026-12-26 — Film export restyled in Bookkit's reader typography
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

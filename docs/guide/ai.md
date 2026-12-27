@@ -91,6 +91,31 @@ Bookkit serves its content and checks to AI agents over the Model Context Protoc
 
 The tools, each prefixed `bookkit.`: `list_books`, `read_book`, `list_content`, `list_mechanisms`, `list_skills`, `get_content_contract`, `check_content`, `write_content`, `validate_book`, `compile_book`, `export_book`, `check_separation`, `check_corpus`, `find_similar_mechanisms`, and `create_book` (`book`, `title`, and `frame`), `status` (every book's counts, and for one book which chapters bind which mechanisms), and `bets` (the active bet and how it measures). Every content tool takes `book` for another book in the workspace, and a misspelled book or argument is an error that names the right ones. `read_book` returns an index (section, slug, title) unless given `slug` or `full: true`. `get_content_contract` returns each section's fields, its JSON Schema, and a template that compiles; `check_content` compiles one candidate file without writing it, with the checks `bookkit check <file>` runs (references, prerequisites and links, the frame, and the MDX compiler); `write_content` checks it the same way and, when it passes, writes it where the book reads it (an existing file is replaced only with `overwrite: true`). `validate_book`, `compile_book`, and `check_content` apply the book's status rule; `releaseMode: true` on `validate_book` or `check_content` forces release rules on a draft, and `check_content` reports `bookStatus` and `releaseRules`. Results carry a `text` item with the JSON and the same object as `structuredContent`. Without MCP, `bun run bookkit contract` and `bun run bookkit check <file> --json` give the same answers.
 
+### Permission scopes and data boundaries
+
+Every MCP tool declares a safety class, side-effect level, idempotency, and
+failure taxonomy in `tools/list`; `packages/astro-bookkit/src/mcp/fixtures/conformance.json`
+pins those fields in a deterministic fixture, and `conformance.test.ts` fails
+when a tool changes class without updating it.
+
+- **`read_only`** (13 tools): `read_book`, `list_books`, `list_content`,
+  `list_skills`, `list_mechanisms`, `validate_book`, `check_separation`,
+  `check_corpus`, `find_similar_mechanisms`, `get_content_contract`,
+  `check_content`, `status`, `bets`. They read the workspace or compute checks.
+- **`mutating`** (2): `compile_book`, `export_book` write build/export output
+  inside the workspace.
+- **`requires_guard`** (2): `write_content` writes a checked record only when
+  it passes the compiler check (an existing file is replaced only with
+  `overwrite: true`); `create_book` scaffolds a new app directory.
+
+Data boundary: tools read the workspace they are pointed at (`--book` or
+`--dir` for stdio; the served book for `bookkit dev`). Writes stay under
+`apps/<book>/`. No tool sends book content over the network; the only network
+call is the optional embedding-model download, which requires consent or
+`BOOKKIT_DOWNLOAD_MODEL=1`. The stdio server and `bookkit dev` are local;
+a static build serves only the `GET /api/mcp.json` manifest and never answers
+`tools/call` or `resources/*`.
+
 ### Prompts
 
 The server also offers three prompts (`prompts/list`, `prompts/get`), which a client shows its user as ready-made requests. Each carries the entry it names, so it works without tool calls:

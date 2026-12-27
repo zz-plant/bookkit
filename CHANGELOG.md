@@ -4,6 +4,16 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — 2026 standards: license boundary, MCP conformance fixture, rollback, devcontainer
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Supply chain:** CI/deploy/action installs now use `--ignore-scripts --minimum-release-age=604800`; new `bun run check:licenses` enforces the permissive/weak-copyleft boundary (rejects AGPL/GPL/unknown) and runs in `verify --all` and when `bun.lock`/package config changes. Status recorded in `docs/security/2026-standards.md`.
+- **Agent boundaries:** `docs/guide/ai.md` documents MCP permission scopes and data boundaries; `packages/astro-bookkit/src/mcp/fixtures/conformance.json` plus `conformance.test.ts` pin every tool's safety class, side effects, and idempotency.
+- **Rollback:** new `bun run bookkit rollback <book> --list` / `--to <version-id>` and the [deploy rollback and stale-cache drill](./docs/runbooks/deploy-rollback.md).
+- **Ergonomics:** `.devcontainer/devcontainer.json` gives a one-command pinned Bun toolchain.
+- **Migration:** none.
+
 ## 2026-12-26 — Home page proof line and counts on runbook books
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

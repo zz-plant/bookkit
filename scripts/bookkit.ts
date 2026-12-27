@@ -17,6 +17,7 @@
  *   merge.ts       merge, sync
  *   structure.ts   remove, move, rename
  *   publish.ts     dev, build, export, publish
+ *   rollback.ts    rollback
  *   diagnose.ts    triage, redteam, probe
  *   (this file)    verify, deploy, import, propose, new-book, remove-book,
  *                  remove book: each runs a script of its own
@@ -248,6 +249,11 @@ switch (findCommand(command)?.name ?? command) {
 	case "deploy": {
 		// Verifies and checks every book, then publishes all or none: scripts/deploy.ts.
 		process.exit(runScript("deploy.ts", args.slice(1)));
+		break;
+	}
+
+	case "rollback": {
+		await (await import("./lib/commands/rollback")).rollbackCommand();
 		break;
 	}
 

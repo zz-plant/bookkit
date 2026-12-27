@@ -65,7 +65,7 @@ The **frame** (`intervention`, `explainer`, `field-guide`, or `runbook`) sets th
 
 ## Prerequisites
 
-- **Bun 1.4.3**, the version `package.json` pins. With [mise](https://mise.jdx.dev), `bun run setup` (`mise trust && bun install`) installs it from `mise.toml`. Bun runs Astro and wrangler too, so Node.js is not needed.
+- **Bun 1.4.3**, the version `package.json` pins. With [mise](https://mise.jdx.dev), `bun run setup` (`mise trust && bun install`) installs it from `mise.toml`. Bun runs Astro and wrangler too, so Node.js is not needed. Open the repo in the `.devcontainer/` for the same pinned toolchain with one command.
 - **git.** `bookkit deploy` publishes from a commit, so a project needs `git init` and a first commit before its first deploy. Every other command, `verify -- --all` included, works in a folder that is not a repository yet.
 - **To publish:** a Cloudflare account, and `bunx wrangler login` once (or `CLOUDFLARE_API_TOKEN` in the environment).
 - **Optional:** Playwright's Chromium for the accessibility and browser checks (`bunx playwright install chromium`), and about 550 MB of disk for the embedding model that compares mechanisms by meaning. Bookkit asks before it downloads the model.
@@ -220,6 +220,8 @@ Bad People, Running Hot and Crumple Zone are drafts by one author, held to one v
 | [`docs/authorship-model.md`](./docs/authorship-model.md) | The "book as software" model behind the three layers. |
 | [`docs/bets.md`](./docs/bets.md) | What the maintainers work on next. |
 | [`docs/tech-debt-register.md`](./docs/tech-debt-register.md) | Known cross-cutting debt. |
+| [`docs/security/2026-standards.md`](./docs/security/2026-standards.md) | Supply-chain, agent-boundary, and release controls, with gaps named. |
+| [`docs/runbooks/deploy-rollback.md`](./docs/runbooks/deploy-rollback.md) | Rolling back a book and the stale-cache drill. |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Dated behavior changes and migration notes. |
 
 ## License

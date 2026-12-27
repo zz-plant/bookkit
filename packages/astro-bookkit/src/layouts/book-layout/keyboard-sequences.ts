@@ -15,8 +15,6 @@ const sequenceMap: Record<string, string> = {
 	r: "/read",
 	n: "/release-notes",
 	d: "/downloads",
-	a: "/read/tools",
-	b: "/new-book",
 	o: "/read/overview",
 	c: "/read/chapters",
 	m: "/read/mechanisms",

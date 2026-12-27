@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { repoRoot } from "./_lib";
 
 /**
- * The reader UI and the author tools build what they show from text: what
+ * The reader UI builds what it shows from text: what
  * readers send (feedback, analytics), what the browser keeps
  * (localStorage), the address, and the book's content all reach them, so no
  * script turns a string into HTML or code. Each value goes in with
@@ -78,7 +78,7 @@ const ALLOWED: Array<{ file: string; text: string; why: string }> = [
 	},
 ];
 
-describe("the reader UI and author tools", () => {
+describe("the reader UI", () => {
 	it("turn no string into HTML or code", () => {
 		const checked = SOURCES.flatMap(files);
 		expect(checked.length).toBeGreaterThan(40);

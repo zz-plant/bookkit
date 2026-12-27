@@ -1,7 +1,6 @@
 export const readRoutes = {
 	root: "/read",
 	overview: "/read/overview",
-	tools: "/read/tools",
 	triage: "/read/triage",
 	chapters: "/read/chapters",
 	mechanisms: "/read/mechanisms",
@@ -32,7 +31,6 @@ export const readSectionTitles = {
 	toolkit: "Toolkit",
 	glossary: "Glossary",
 	examples: "Examples",
-	tools: "Author tools",
 	triage: "Match what’s happening",
 } as const satisfies Record<keyof typeof readRoutes, string>;
 
@@ -72,7 +70,7 @@ export const readSectionOfPath = (
  * `aria-current` for the menu's link to section `key`, on `path`: "page" on
  * the section's own page, "true" anywhere below it, so a screen reader says
  * which section the reader is in without calling a chapter the index. A read
- * page in no listed section (About this book, author tools) marks the hub.
+ * page in no listed section (About this book) marks the hub.
  */
 export const readSectionCurrent = (
 	key: keyof typeof readRoutes,

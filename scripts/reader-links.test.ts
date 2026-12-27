@@ -237,7 +237,7 @@ describe.each(BOOKS)("%s", (book) => {
 	});
 });
 
-describe("release notes and the version archive (bad-people, two releases)", () => {
+describe("release notes (bad-people, two releases)", () => {
 	it("links each changed section in the release notes to that section", () => {
 		const html = main(page("bad-people", "/release-notes/"));
 		const changed = [
@@ -252,17 +252,6 @@ describe("release notes and the version archive (bad-people, two releases)", () 
 					/^\/read\/(overview|chapters|mechanisms|toolkit|glossary|examples)$/,
 				);
 			}
-		}
-	});
-
-	it("links an older version to its release notes, since a static build has no /v/ pages", () => {
-		const archive = hrefs(main(page("bad-people", "/versions/")));
-		expect(archive.filter((href) => href.startsWith("/v/"))).toEqual([]);
-		const notes = page("bad-people", "/release-notes/");
-		const older = archive.filter((href) => href.startsWith("/release-notes#"));
-		expect(older.length).toBeGreaterThan(0);
-		for (const href of older) {
-			expect(notes).toContain(`id="${href.split("#")[1]}"`);
 		}
 	});
 });

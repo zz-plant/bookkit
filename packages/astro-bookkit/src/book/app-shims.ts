@@ -4,7 +4,6 @@ export const createBookAppShims = (bookRuntime: BookRuntime) => ({
 	bookEntryPoints: bookRuntime.bookEntryPoints,
 	releaseModules: bookRuntime.releaseModules,
 	getReleaseNotes: bookRuntime.getReleaseNotes,
-	getVersionEntries: bookRuntime.getVersionEntries,
 	getOgImageForPath: bookRuntime.getOgImageForPath,
 	chapterExportSlugs: bookRuntime.chapterExportSlugs,
 	getBookExportBundle: bookRuntime.getBookExportBundle,

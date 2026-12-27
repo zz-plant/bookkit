@@ -100,11 +100,6 @@ describe(`static build of ${BOOK}`, () => {
 				/data-(export-|preview-)?analytics-endpoint="[^"]+"/.test(body)
 			);
 		});
-		// Release notes, the version archive, and the author tools page render
-		// the layout themselves; they used to ship both.
-		expect(pages().map((file) => file.slice(outDir.length))).toContain(
-			"/read/tools/index.html",
-		);
 		expect(offenders.map((file) => file.slice(outDir.length))).toEqual([]);
 	});
 

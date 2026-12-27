@@ -32,8 +32,6 @@ export type LayoutMetadataState = {
 
 export const computeLayoutMetadata = ({
 	robots,
-	versionArchiveNoindex,
-	isArchivePage,
 	ogTitle,
 	pageTitle,
 	ogDescription,
@@ -54,8 +52,6 @@ export const computeLayoutMetadata = ({
 	author,
 }: {
 	robots?: string;
-	versionArchiveNoindex: boolean;
-	isArchivePage: boolean;
 	ogTitle?: string;
 	pageTitle: string;
 	ogDescription?: string;
@@ -75,9 +71,7 @@ export const computeLayoutMetadata = ({
 	siteUrl?: string;
 	author?: BookAuthor;
 }): LayoutMetadataState => {
-	const resolvedRobots =
-		robots ??
-		(versionArchiveNoindex && isArchivePage ? "noindex, nofollow" : undefined);
+	const resolvedRobots = robots;
 	const resolvedOgTitle = ogTitle ?? pageTitle;
 	const resolvedOgDescription = ogDescription ?? metaDescription;
 	const resolvedTwitterCard =

@@ -36,12 +36,6 @@ export type BookSitemapOptions = {
 	defaultLastmod?: string;
 };
 
-/**
- * Pages for authors, not readers. They stay reachable but out of search:
- * robots.txt disallows them and the pages carry noindex.
- */
-export const AUTHOR_ONLY_PATHS = ["/read/tools", "/new-book"];
-
 export type BookRobotsOptions = {
 	site?: BookSeoConfig;
 	allowAll?: boolean;
@@ -138,7 +132,7 @@ export const createBookRobotsTxt = ({
 }: BookRobotsOptions): string => {
 	const siteUrl = resolveSiteUrl(site);
 	const resolvedAllowAll = allowAll ?? site?.indexable !== false;
-	const defaultDisallowPaths = resolvedAllowAll ? AUTHOR_ONLY_PATHS : ["/"];
+	const defaultDisallowPaths = resolvedAllowAll ? [] : ["/"];
 	const mergedDisallowPaths = Array.from(
 		new Set([...defaultDisallowPaths, ...disallowPaths]),
 	);

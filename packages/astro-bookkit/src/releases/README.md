@@ -4,7 +4,6 @@ Shared utilities support release-note workflows across books:
 
 - `createReleaseNotes()` for normalized release data
 - `createReleaseNotesRss()` + endpoint helper for RSS feeds
-- `createVersionEntries()` and `versionHref()` for the version archive
 
 ## Endpoint usage
 

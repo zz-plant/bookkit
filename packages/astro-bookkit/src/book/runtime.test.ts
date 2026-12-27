@@ -52,14 +52,10 @@ slug: chapter-one
 					},
 				},
 			},
-			releaseNotes: {
-				latestLabel: "Current",
-			},
 		});
 
 		expect(runtime.chapterExportSlugs).toEqual(["chapter-one"]);
 		expect(runtime.getReleaseNotes()[0].version).toBe("0.2.0");
-		expect(runtime.getVersionEntries()[0].label).toBe("Current");
 		expect(runtime.getOgImageForPath("/release-notes")).toBe(
 			"/og/release-notes.png",
 		);

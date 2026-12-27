@@ -285,21 +285,6 @@ describe("inspectBuildOutput", () => {
 		expect(result.findings[0]?.file).toBe("read/chapters/drills/index.html");
 	});
 
-	it("requires author-only pages to be noindex", async () => {
-		write(dist, "new-book/index.html", "<html><head></head></html>");
-		expect(
-			(await inspectBuildOutput({ book: "on-call", distDir: dist })).ok,
-		).toBe(false);
-		write(
-			dist,
-			"new-book/index.html",
-			'<html><head><meta name="robots" content="noindex, nofollow"></head></html>',
-		);
-		expect(
-			(await inspectBuildOutput({ book: "on-call", distDir: dist })).ok,
-		).toBe(true);
-	});
-
 	it("flags search results that lead to a missing page or heading", async () => {
 		write(
 			dist,

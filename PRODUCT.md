@@ -28,6 +28,10 @@ It fits a book that names the causes behind a problem and gives the reader an ac
 
 The four other headlines that were in use are retired as positioning: "AI may propose; the compiler decides" (still a governance principle, not the headline), "book compiler, not a CMS", "compiler + governance + AI-interface platform", and "compiler for verifiable operating procedures". Do not coin a new headline without the owner's decision.
 
+**Where it fits:** between authoring tools (Markdown, git, editors, agents) and reading/use surfaces (site, PDF, EPUB, MCP, film). Adjacent to static-site generators, docs platforms, note tools, and AI writing assistants; it is a compiler and governance layer, not an editor, CMS, or general docs generator.
+
+**Problem, stakes, and moat:** see [Why Bookkit exists](./README.md#why-bookkit-exists). The short form: operating knowledge written as prose cannot be checked for bounded mechanisms, executable actions, or stable vocabulary; Bookkit makes those contracts enforceable and portable, and the hard part to replicate is the governance model, corpus rulings, and books written under it rather than the rendering pipeline.
+
 ## Operating Context
 
 - **Reading:** a static site per book on Cloudflare, read on desktop and phone, in light and dark. The same content ships as a PDF and an EPUB, and toolkit pages keep the order those exports use.

@@ -104,7 +104,7 @@ describe("reader orientation", () => {
 		expect(page("read/chapters")).toContain(draftCopy.meaning);
 	});
 
-	it("numbers each chapter in the order the index lists, and calls a chapter too short to count as drafted an outline", () => {
+	it("numbers each chapter in the order the index lists, and calls a chapter too short to count as drafted in progress", () => {
 		const index = page("read/chapters");
 		expect(index.indexOf("Low water")).toBeLessThan(
 			index.indexOf(">Overview<"),
@@ -113,7 +113,7 @@ describe("reader orientation", () => {
 			/<div class="eyebrow">Chapter 1 of 2 · 1 min read · draft<\/div>\s*<h1/,
 		);
 		expect(page("read/chapters/overview")).toContain(
-			'<div class="eyebrow">Chapter 2 of 2 · outline</div>',
+			'<div class="eyebrow">Chapter 2 of 2 · in progress</div>',
 		);
 	});
 

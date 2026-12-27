@@ -1,4 +1,3 @@
-import { SECTION_NAMES } from "./tool-handlers/book-arg";
 import type { ToolDefinitionMetadata } from "./tool-handlers/types";
 
 export const TOOL_NAMES = [
@@ -31,36 +30,18 @@ export const isToolName = (value: unknown): value is ToolName =>
  * a tool says what it does and when to pick it; a parameter says only what
  * its name and type do not (format, where the value comes from, the effect of
  * omitting it), and has no description when they say it all.
+ *
+ * Metadata is limited to what behavior or annotations read: safety (permission
+ * scope), runtimeClass (how long it may take), idempotent, and destructive.
  */
-
-/** The `book` argument the content tools share. */
-const BOOK = {
-	type: "string",
-	description: "Book slug. Default: the served book.",
-} as const;
-
 export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 	{
 		name: "bookkit.create_book",
 		description:
 			"Scaffold a new book app in apps/<book> from the engine's starter template, then run bun install (bun run new:book).",
 		safety: "requires_guard",
-		expectedRuntime: "<=30s",
-		expectedRuntimeClass: "moderate",
-		sideEffectLevel: "local-write",
+		runtimeClass: "moderate",
 		idempotent: false,
-		idempotencyGuarantee: "non-idempotent",
-		retryGuidance:
-			"Do not blindly retry. If creation fails, inspect stderr and remove partial output before rerunning.",
-		retryPolicyGuidance:
-			"Retry only after inspecting stderr and clearing any partially created app directory to avoid duplicate or conflicting scaffolds.",
-		failureClassTaxonomy: [
-			"validation",
-			"conflict",
-			"filesystem",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -88,25 +69,37 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Read a book's content: without slug, an index of records (section, slug, title, lines); with slug, that record and its text; with full: true, the text of every record listed.",
 		safety: "read_only",
-		expectedRuntime: "<1s",
-		expectedRuntimeClass: "instant",
-		sideEffectLevel: "read-only",
+		runtimeClass: "instant",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance:
-			"Retry immediately for transient transport or timeout failures; repeated retries are safe.",
-		failureClassTaxonomy: ["validation", "not-found", "timeout", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {
-				section: { type: "string", enum: SECTION_NAMES },
-				slug: { type: "string" },
+				section: {
+					type: "string",
+					enum: [
+						"mechanism",
+						"tool",
+						"example",
+						"chapter",
+						"glossary",
+						"chapters",
+						"mechanisms",
+						"toolkit",
+						"examples",
+						"tools",
+					],
+				},
+				slug: {
+					type: "string",
+				},
 				full: {
 					type: "boolean",
 					description: "Large for a whole book: filter by section first.",
 				},
-				book: BOOK,
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 			},
 			additionalProperties: false,
 		},
@@ -115,20 +108,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		name: "bookkit.list_books",
 		description: "List available book slugs in this workspace.",
 		safety: "read_only",
-		expectedRuntime: "<10s",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "read-only",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry on timeout or transient command errors.",
-		retryPolicyGuidance:
-			"Use bounded retries with backoff for timeout or transient command errors.",
-		failureClassTaxonomy: [
-			"timeout",
-			"transient-command",
-			"filesystem",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {},
@@ -139,18 +120,16 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		name: "bookkit.list_content",
 		description: "List available content section counts for a book.",
 		safety: "read_only",
-		expectedRuntime: "<1s",
-		expectedRuntimeClass: "instant",
-		sideEffectLevel: "read-only",
+		runtimeClass: "instant",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance:
-			"Retry immediately for transient failures; operation is read-only and deterministic for a fixed workspace state.",
-		failureClassTaxonomy: ["configuration", "timeout", "unknown"],
 		inputSchema: {
 			type: "object",
-			properties: { book: BOOK },
+			properties: {
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
+			},
 			additionalProperties: false,
 		},
 	},
@@ -159,15 +138,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"List local agent skills that can guide contribution workflows.",
 		safety: "read_only",
-		expectedRuntime: "<1s",
-		expectedRuntimeClass: "instant",
-		sideEffectLevel: "read-only",
+		runtimeClass: "instant",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance:
-			"Retry immediately when I/O read fails transiently; no mutation is performed.",
-		failureClassTaxonomy: ["filesystem", "timeout", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {},
@@ -178,20 +150,19 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		name: "bookkit.list_mechanisms",
 		description: "List mechanism slugs, titles, and MCP resource URIs.",
 		safety: "read_only",
-		expectedRuntime: "<1s",
-		expectedRuntimeClass: "instant",
-		sideEffectLevel: "read-only",
+		runtimeClass: "instant",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance:
-			"Retry immediately for transient failures; use list_books/read_book if persistent data-shape issues occur.",
-		failureClassTaxonomy: ["validation", "configuration", "timeout", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {
-				section: { type: "string", enum: ["mechanisms", "mechanism"] },
-				book: BOOK,
+				section: {
+					type: "string",
+					enum: ["mechanisms", "mechanism"],
+				},
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 			},
 			additionalProperties: false,
 		},
@@ -201,26 +172,15 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Validate a whole book with the checks bun run validate runs; each finding has a code, field, fix, and file. The book's status in book.config.ts sets the rules: a published or stable book gets release rules (draft records, broken links, and other unfinished work are errors).",
 		safety: "read_only",
-		expectedRuntime: "<=10m",
-		expectedRuntimeClass: "long",
-		sideEffectLevel: "local-read/compute",
+		runtimeClass: "long",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-retry-after-remediation",
-		retryGuidance:
-			"Retry after fixing validation errors or transient command failures.",
-		retryPolicyGuidance:
-			"Retry only after remediating validation findings; for transient execution failures, use backoff and cap retries.",
-		failureClassTaxonomy: [
-			"validation",
-			"configuration",
-			"timeout",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {
-				book: BOOK,
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 				releaseMode: {
 					type: "boolean",
 					description:
@@ -235,25 +195,16 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Validate as bookkit.validate_book does (a published or stable book gets release rules), then build the book (bun run compile:book). Validation errors stop the compile.",
 		safety: "mutating",
-		expectedRuntime: "<=2m",
-		expectedRuntimeClass: "moderate",
-		sideEffectLevel: "local-write",
+		runtimeClass: "moderate",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance:
-			"Safe to retry. Output is deterministic for unchanged content.",
-		retryPolicyGuidance:
-			"Retry on transient failures. If content hasn't changed, output will be identical.",
-		failureClassTaxonomy: [
-			"validation",
-			"configuration",
-			"timeout",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
-			properties: { book: BOOK },
+			properties: {
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
+			},
 			additionalProperties: false,
 		},
 	},
@@ -262,27 +213,15 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Export compiled book output as GitBook (default), Agent Skill pack (skills), eval rubric (rubric), or structured JSON bundle (json).",
 		safety: "mutating",
-		expectedRuntime: "<=1m",
-		expectedRuntimeClass: "moderate",
-		sideEffectLevel: "local-write",
+		runtimeClass: "moderate",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance:
-			"Safe to retry. Export output overwrites previous export for the same book.",
-		retryPolicyGuidance:
-			"Retry on transient failures. Re-run compile_book first if content changes between attempts.",
-		failureClassTaxonomy: [
-			"validation",
-			"configuration",
-			"filesystem",
-			"timeout",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {
-				book: BOOK,
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 				format: {
 					type: "string",
 					enum: ["gitbook", "skills", "json", "rubric"],
@@ -296,20 +235,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		name: "bookkit.check_separation",
 		description: "Run architecture-boundary checks for the workspace.",
 		safety: "read_only",
-		expectedRuntime: "<30s",
-		expectedRuntimeClass: "moderate",
-		sideEffectLevel: "local-read/compute",
+		runtimeClass: "moderate",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-retry-after-remediation",
-		retryGuidance: "Retry after resolving separation violations.",
-		retryPolicyGuidance:
-			"Retry after fixing reported separation violations; transient command failures can be retried with short backoff.",
-		failureClassTaxonomy: [
-			"validation",
-			"configuration",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {},
@@ -321,23 +248,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Compare mechanisms across the corpus books (corpus.json): clusters of overlapping mechanisms, shared slugs whose contracts drifted, and stale rulings. Use before naming or editing a mechanism.",
 		safety: "read_only",
-		expectedRuntime:
-			"<30s (semantic with BOOKKIT_DOWNLOAD_MODEL=1: the first run downloads a ~520 MB model)",
-		expectedRuntimeClass: "moderate",
-		sideEffectLevel: "local-read/compute",
+		runtimeClass: "moderate",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance:
-			"Safe to retry. A wording-only result for semantic: true will repeat until the model is downloaded (BOOKKIT_DOWNLOAD_MODEL=1).",
-		retryPolicyGuidance:
-			"Retry once on transient command failure; when the summary says it compared wording only, retrying does not help until the model is downloaded.",
-		failureClassTaxonomy: [
-			"validation",
-			"configuration",
-			"timeout",
-			"transient-command",
-			"unknown",
-		],
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -355,20 +267,14 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Before coining a mechanism, list existing ones in any book that it may duplicate, and whether its slug already exists. Bind an existing slug when one fits.",
 		safety: "read_only",
-		expectedRuntime:
-			"<5s by wording; ~10s by meaning (with BOOKKIT_DOWNLOAD_MODEL=1, the first run downloads a ~520 MB model)",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "read-only",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance:
-			"Retry immediately for transient command failures; repeated retries are safe.",
-		failureClassTaxonomy: ["validation", "transient-command", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {
-				title: { type: "string" },
+				title: {
+					type: "string",
+				},
 				definition: {
 					type: "string",
 					description: "One sentence; it joins the comparison.",
@@ -388,20 +294,25 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"What a content file must contain to compile, per section: each field, whether its absence is an error or a warning, what to write in it, the frontmatter's JSON Schema, and a template that compiles. Read it before drafting a file.",
 		safety: "read_only",
-		expectedRuntime: "<1s",
-		expectedRuntimeClass: "instant",
-		sideEffectLevel: "read-only",
+		runtimeClass: "instant",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance: "Deterministic; retries return the same contract.",
-		failureClassTaxonomy: ["validation", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {
 				section: {
 					type: "string",
-					enum: SECTION_NAMES,
+					enum: [
+						"mechanism",
+						"tool",
+						"example",
+						"chapter",
+						"glossary",
+						"chapters",
+						"mechanisms",
+						"toolkit",
+						"examples",
+						"tools",
+					],
 					description: "Omit for all five sections.",
 				},
 			},
@@ -413,24 +324,34 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Compile one candidate content file without writing it: the checks bun run validate runs, against the book (mechanism references, prerequisites and /read/ links, its frame and status) and the MDX compiler its build uses; each finding has a code, field, and fix. Check until ok, then write the file (bookkit.write_content writes it for you).",
 		safety: "read_only",
-		expectedRuntime: "<5s",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "read-only",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Apply the fixes in the findings, then check again.",
-		retryPolicyGuidance:
-			"Deterministic; the same source always gives the same findings.",
-		failureClassTaxonomy: ["validation", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {
-				section: { type: "string", enum: SECTION_NAMES },
+				section: {
+					type: "string",
+					enum: [
+						"mechanism",
+						"tool",
+						"example",
+						"chapter",
+						"glossary",
+						"chapters",
+						"mechanisms",
+						"toolkit",
+						"examples",
+						"tools",
+					],
+				},
 				source: {
 					type: "string",
 					description: "The full file text, frontmatter included.",
 				},
-				book: BOOK,
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 				format: {
 					type: "string",
 					enum: ["mdx", "md"],
@@ -452,31 +373,43 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Check one content file as bookkit.check_content does and, when it passes, write it into the book: a chapter after the last one, an example under its mechanism, anything else as <slug>.mdx. A file that already exists is replaced only with overwrite: true.",
 		safety: "requires_guard",
-		expectedRuntime: "<5s",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "local-write",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-retry-after-remediation",
-		retryGuidance:
-			"Apply the fixes in the findings, then call again. A second call with the same source refuses to overwrite unless overwrite: true.",
-		retryPolicyGuidance:
-			"Retry after fixing findings; pass overwrite: true only to replace a file you have read.",
-		failureClassTaxonomy: ["validation", "conflict", "filesystem", "unknown"],
+		destructive: true,
 		inputSchema: {
 			type: "object",
 			properties: {
-				section: { type: "string", enum: SECTION_NAMES },
+				section: {
+					type: "string",
+					enum: [
+						"mechanism",
+						"tool",
+						"example",
+						"chapter",
+						"glossary",
+						"chapters",
+						"mechanisms",
+						"toolkit",
+						"examples",
+						"tools",
+					],
+				},
 				source: {
 					type: "string",
 					description: "The full file text, frontmatter included.",
 				},
-				book: BOOK,
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
 				file: {
 					type: "string",
 					description:
 						"A .mdx or .md path inside the section folder (e.g. 05-intro.mdx), instead of the one chosen from the slug.",
 				},
-				overwrite: { type: "boolean" },
+				overwrite: {
+					type: "boolean",
+				},
 				releaseMode: {
 					type: "boolean",
 					description: "As for bookkit.check_content.",
@@ -491,17 +424,16 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"Every book's chapters, stub chapters, mechanisms, and tools; and for one book which chapters bind which mechanisms. Use to pick the next chapter to write or the mechanism no chapter uses.",
 		safety: "read_only",
-		expectedRuntime: "<10s",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "local-read/compute",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance: "Retry once on transient command failure.",
-		failureClassTaxonomy: ["configuration", "transient-command", "unknown"],
 		inputSchema: {
 			type: "object",
-			properties: { book: BOOK },
+			properties: {
+				book: {
+					type: "string",
+					description: "Book slug. Default: the served book.",
+				},
+			},
 			additionalProperties: false,
 		},
 	},
@@ -510,14 +442,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinitionMetadata[] = [
 		description:
 			"The maintainers' active bet (docs/bets.md) and how it measures, from git. Call before engine work: work that serves no bet is maintenance.",
 		safety: "read_only",
-		expectedRuntime: "<10s",
-		expectedRuntimeClass: "short",
-		sideEffectLevel: "local-read/compute",
+		runtimeClass: "short",
 		idempotent: true,
-		idempotencyGuarantee: "idempotent-safe-retry",
-		retryGuidance: "Safe to retry.",
-		retryPolicyGuidance: "Retry once on transient command failure.",
-		failureClassTaxonomy: ["configuration", "transient-command", "unknown"],
 		inputSchema: {
 			type: "object",
 			properties: {},

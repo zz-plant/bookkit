@@ -1,31 +1,7 @@
 import type { ToolName } from "../tool-definitions";
 import type { McpEndpointOptions, ToolResponse } from "../types";
 
-export type ToolExpectedRuntimeClass =
-	| "instant"
-	| "short"
-	| "moderate"
-	| "long";
-
-export type ToolSideEffectLevel =
-	| "read-only"
-	| "local-read/compute"
-	| "local-write";
-
-export type ToolIdempotencyGuarantee =
-	| "idempotent-safe-retry"
-	| "idempotent-retry-after-remediation"
-	| "non-idempotent";
-
-export type ToolFailureClass =
-	| "validation"
-	| "not-found"
-	| "conflict"
-	| "timeout"
-	| "transient-command"
-	| "filesystem"
-	| "configuration"
-	| "unknown";
+export type ToolRuntimeClass = "instant" | "short" | "moderate" | "long";
 
 export type ToolSafetyLevel = "read_only" | "mutating" | "requires_guard";
 
@@ -33,14 +9,10 @@ export type ToolDefinitionMetadata = {
 	name: ToolName;
 	description: string;
 	safety: ToolSafetyLevel;
-	expectedRuntime: string;
-	expectedRuntimeClass: ToolExpectedRuntimeClass;
-	sideEffectLevel: ToolSideEffectLevel;
+	runtimeClass: ToolRuntimeClass;
 	idempotent: boolean;
-	idempotencyGuarantee: ToolIdempotencyGuarantee;
-	retryGuidance: string;
-	retryPolicyGuidance: string;
-	failureClassTaxonomy: readonly ToolFailureClass[];
+	/** True when a call can overwrite existing work; drives destructiveHint. */
+	destructive?: true;
 	inputSchema: {
 		type: "object";
 		properties: Record<string, unknown>;

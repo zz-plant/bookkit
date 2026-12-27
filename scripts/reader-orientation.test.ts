@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { draftCopy } from "../packages/astro-bookkit/src/book/chapter-copy";
 import { createBookWorkspace, runBun } from "./lib/book-workspace.fixture";
 
 /**
@@ -97,11 +96,14 @@ describe("reader orientation", () => {
 		expect(page("read/chapters/overview")).toContain(">Overview</h1>");
 	});
 
-	it("says a draft book is a draft on its home page and hub, in the chapter index's words", () => {
-		const line = `<strong class="book-draft-note__status">${draftCopy.book}</strong> ${draftCopy.meaning}`;
+	it("says a draft book is a draft on its home page and hub, in plain reader language", () => {
+		const line =
+			'<strong class="book-draft-note__status">This book is a draft.</strong> This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.';
 		expect(page("")).toContain(line);
 		expect(page("read")).toContain(line);
-		expect(page("read/chapters")).toContain(draftCopy.meaning);
+		expect(page("read/chapters")).toContain(
+			"This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.",
+		);
 	});
 
 	it("numbers each chapter in the order the index lists, and calls a chapter too short to count as drafted in progress", () => {

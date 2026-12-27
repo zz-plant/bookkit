@@ -1,142 +1,109 @@
 {
 	"schemaVersion": 1,
-	"$comment": "Deterministic MCP conformance fixture: pins each tool name, safety class, side-effect level, and idempotency. Update only with a reviewed MCP boundary change.",
+	"$comment": "Deterministic MCP conformance fixture: pins each tool name, safety class, runtime class, idempotency, and destructive flag. Update only with a reviewed MCP boundary change.",
 	"tools": [
 		{
 			"name": "bookkit.create_book",
 			"safety": "requires_guard",
-			"sideEffectLevel": "local-write",
-			"idempotent": false,
-			"idempotencyGuarantee": "non-idempotent",
-			"expectedRuntimeClass": "moderate"
+			"runtimeClass": "moderate",
+			"idempotent": false
 		},
 		{
 			"name": "bookkit.read_book",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "instant"
+			"runtimeClass": "instant",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.list_books",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "short"
+			"runtimeClass": "short",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.list_content",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "instant"
+			"runtimeClass": "instant",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.list_skills",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "instant"
+			"runtimeClass": "instant",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.list_mechanisms",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "instant"
+			"runtimeClass": "instant",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.validate_book",
 			"safety": "read_only",
-			"sideEffectLevel": "local-read/compute",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-retry-after-remediation",
-			"expectedRuntimeClass": "long"
+			"runtimeClass": "long",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.compile_book",
 			"safety": "mutating",
-			"sideEffectLevel": "local-write",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "moderate"
+			"runtimeClass": "moderate",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.export_book",
 			"safety": "mutating",
-			"sideEffectLevel": "local-write",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "moderate"
+			"runtimeClass": "moderate",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.check_separation",
 			"safety": "read_only",
-			"sideEffectLevel": "local-read/compute",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-retry-after-remediation",
-			"expectedRuntimeClass": "moderate"
+			"runtimeClass": "moderate",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.check_corpus",
 			"safety": "read_only",
-			"sideEffectLevel": "local-read/compute",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "moderate"
+			"runtimeClass": "moderate",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.find_similar_mechanisms",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "short"
+			"runtimeClass": "short",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.get_content_contract",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "instant"
+			"runtimeClass": "instant",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.check_content",
 			"safety": "read_only",
-			"sideEffectLevel": "read-only",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "short"
+			"runtimeClass": "short",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.write_content",
 			"safety": "requires_guard",
-			"sideEffectLevel": "local-write",
+			"runtimeClass": "short",
 			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-retry-after-remediation",
-			"expectedRuntimeClass": "short"
+			"destructive": true
 		},
 		{
 			"name": "bookkit.status",
 			"safety": "read_only",
-			"sideEffectLevel": "local-read/compute",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "short"
+			"runtimeClass": "short",
+			"idempotent": true
 		},
 		{
 			"name": "bookkit.bets",
 			"safety": "read_only",
-			"sideEffectLevel": "local-read/compute",
-			"idempotent": true,
-			"idempotencyGuarantee": "idempotent-safe-retry",
-			"expectedRuntimeClass": "short"
+			"runtimeClass": "short",
+			"idempotent": true
 		}
 	]
 }

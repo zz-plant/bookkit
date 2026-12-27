@@ -4,6 +4,18 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
+## 2026-12-26 — Factor out MCP metadata, CLI help checks, slug helpers, and film scaffolding
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **MCP tool metadata:** dropped duplicated fields (`expectedRuntime`, `sideEffectLevel`, `idempotencyGuarantee`, `retryGuidance`, `retryPolicyGuidance`, `failureClassTaxonomy`) and the contradictory `idempotent`/guarantee pairing. Each tool now declares `safety`, `runtimeClass`, `idempotent`, and optional `destructive`; annotations derive from those. Conformance fixture and tests trimmed.
+- **CLI help:** added a coverage test that every registered command appears in `bookkit help`.
+- **Slug helpers:** one shared `slugify` for scripts and create-bookkit, and one MCP `toSlug`; removed duplicate local copies.
+- **Film export:** factored shared media and clip scaffolding (`frameMedia`, `frameClips`, `titleClip`) out of the mechanism, toolkit-action, and release builders.
+- **Prompt rules:** shared blind-session and no-outside-session text across the draft, review, judge, corpus-judge, and define prompts.
+- **Tests:** removed the redundant metadata loop and the tautological conformance assertion; the draft-note test now asserts literal reader copy.
+- **Migration:** none.
+
 ## 2026-12-26 — Positioning narrative in README and PRODUCT
 
 The owner overrode maintenance mode for this work (`AGENTS.md`).

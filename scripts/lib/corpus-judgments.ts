@@ -19,6 +19,7 @@ import {
 	type PairJudgment,
 } from "../../packages/astro-bookkit/src/suggestions";
 import { jsonInReply } from "./model-command";
+import { BLIND_SESSION } from "./prompt-rules";
 
 /**
  * corpus-judgments.json: judges' verdicts on pairs of mechanisms, for
@@ -272,7 +273,7 @@ export const judgePrompt = (
 ): string => `<!-- Written by bun run bookkit judge. Give one judge this whole prompt, in a session that sees nothing else. -->
 You are a blind judge. Everything you need is in this message.
 
-Do not open, list, or search any file or directory, do not run commands, do not search the web, and do not look at any repository. Judge only from the pairs at the end of this message.
+${BLIND_SESSION} Judge only from the pairs at the end of this message.
 
 They are ${pairCount} pair${pairCount === 1 ? "" : "s"} of "mechanisms" from one author's nonfiction. Each mechanism has a title, a definition, and what it covers. For each pair, the author applies this rule: ${MERGE_RULE}
 

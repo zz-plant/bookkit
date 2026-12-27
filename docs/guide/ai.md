@@ -93,8 +93,8 @@ The tools, each prefixed `bookkit.`: `list_books`, `read_book`, `list_content`, 
 
 ### Permission scopes and data boundaries
 
-Every MCP tool declares a safety class, side-effect level, idempotency, and
-failure taxonomy in `tools/list`; `packages/astro-bookkit/src/mcp/fixtures/conformance.json`
+Every MCP tool declares a safety class, runtime class, idempotency, and
+destructive flag in `tools/list`; `packages/astro-bookkit/src/mcp/fixtures/conformance.json`
 pins those fields in a deterministic fixture, and `conformance.test.ts` fails
 when a tool changes class without updating it.
 

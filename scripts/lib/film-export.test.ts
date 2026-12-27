@@ -86,8 +86,7 @@ describe("exportBookFilms", () => {
 	it("writes film projects, captions, manifest, and README to a custom folder", async () => {
 		const dir = join(tempDir(), "film");
 		const result = await exportBookFilms("on-call", dir);
-		expect("error" in result).toBe(false);
-		if ("error" in result) return;
+		if ("error" in result) throw new Error(result.error);
 		expect(result.files).toContain("manifest.json");
 		expect(result.files).toContain("README.md");
 		expect(result.files).toContain("mechanisms/incident-triage.json");

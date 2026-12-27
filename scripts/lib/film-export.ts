@@ -175,6 +175,127 @@ const fadeIn = (frames: number) => ({
 	],
 });
 
+type FrameLayout = {
+	kicker: { rect: number[]; size: number };
+	rule: number[];
+	footer?: { rect: number[]; size: number };
+};
+
+const frameMedia = (
+	book: string,
+	kind: string,
+	layout: FrameLayout,
+	footerText?: string,
+): Record<string, Record<string, unknown>> => ({
+	bg: { type: "solid", color: PAPER },
+	hairline: { type: "solid", color: RULE },
+	rule: { type: "solid", color: RUBRIC },
+	kicker: textMedia(`${book.toUpperCase()}  ·  ${kind}`, {
+		size: layout.kicker.size,
+		color: MUTED,
+		font: FONT_MONO,
+		tracking: 0.16,
+	}),
+	...(footerText && layout.footer
+		? {
+				footer: textMedia(footerText, {
+					size: layout.footer.size,
+					color: FAINT,
+					font: FONT_MONO,
+				}),
+			}
+		: {}),
+});
+
+const frameClips = (
+	duration: number,
+	size: FilmSize,
+	layout: FrameLayout,
+): Array<Record<string, unknown>> => [
+	{
+		id: "bg",
+		src: "bg",
+		track: 0,
+		at: 0,
+		in: 0,
+		duration,
+		rect: [0, 0, size.width, size.height],
+	},
+	{
+		id: "top_hairline",
+		src: "hairline",
+		track: 1,
+		at: 0,
+		in: 0,
+		duration,
+		rect: [
+			layout.kicker.rect[0],
+			size.width === 1920 ? 134 : 162,
+			size.width - layout.kicker.rect[0] * 2,
+			2,
+		],
+	},
+	{
+		id: "rule",
+		src: "rule",
+		track: 2,
+		at: 0,
+		in: 0,
+		duration,
+		rect: layout.rule,
+		transform: {
+			anchor_x: layout.rule[0],
+			scale_x: [
+				{ at: 0, value: 0, ease: "smooth" },
+				{ at: 22, value: 1 },
+			],
+		},
+	},
+	{
+		id: "kicker",
+		src: "kicker",
+		track: 3,
+		at: 0,
+		in: 0,
+		duration,
+		rect: layout.kicker.rect,
+	},
+	...(layout.footer
+		? [
+				{
+					id: "footer",
+					src: "footer",
+					track: 20,
+					at: 0,
+					in: 0,
+					duration,
+					rect: layout.footer.rect,
+				},
+			]
+		: []),
+];
+
+const titleClip = (
+	duration: number,
+	layout: { title: { rect: number[] } },
+	track = 4,
+): Record<string, unknown> => ({
+	id: "title",
+	src: "title",
+	track,
+	at: 0,
+	in: 0,
+	duration,
+	rect: layout.title.rect,
+	transform: {
+		ty: [
+			{ at: 0, value: 22, ease: "smooth" },
+			{ at: 24, value: 0 },
+		],
+		...fadeIn(20),
+	},
+});
+
 const mechanismLayout = (orientation: Orientation) =>
 	orientation === "landscape"
 		? {
@@ -360,15 +481,12 @@ export const buildToolFilm = (
 	}
 	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
-		bg: { type: "solid", color: PAPER },
-		hairline: { type: "solid", color: RULE },
-		rule: { type: "solid", color: RUBRIC },
-		kicker: textMedia(`${book.toUpperCase()}  ·  TOOLKIT ACTION`, {
-			size: layout.kicker.size,
-			color: MUTED,
-			font: FONT_MONO,
-			tracking: 0.16,
-		}),
+		...frameMedia(
+			book,
+			"TOOLKIT ACTION",
+			layout,
+			`${tool.slug}  ·  toolkit action`,
+		),
 		title: textMedia(name, {
 			size: layout.title.size,
 			color: INK,
@@ -394,19 +512,8 @@ export const buildToolFilm = (
 			font: FONT_SERIF,
 			lineHeight: stepsLineHeight,
 		}),
-		footer: textMedia(`${tool.slug}  ·  toolkit action`, {
-			size: layout.footer.size,
-			color: FAINT,
-			font: FONT_MONO,
-		}),
 	};
 	const markers: FilmMarkerMap = { title: 0, trigger: 60, steps: 150 };
-	const full: [number, number, number, number] = [
-		0,
-		0,
-		size.width,
-		size.height,
-	];
 	return {
 		version: 1,
 		rate: String(FPS),
@@ -414,70 +521,8 @@ export const buildToolFilm = (
 		markers,
 		media,
 		clips: [
-			{
-				id: "bg",
-				src: "bg",
-				track: 0,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: full,
-			},
-			{
-				id: "top_hairline",
-				src: "hairline",
-				track: 1,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: [
-					layout.kicker.rect[0],
-					size.width === 1920 ? 134 : 162,
-					size.width - layout.kicker.rect[0] * 2,
-					2,
-				],
-			},
-			{
-				id: "rule",
-				src: "rule",
-				track: 2,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: layout.rule,
-				transform: {
-					anchor_x: layout.rule[0],
-					scale_x: [
-						{ at: 0, value: 0, ease: "smooth" },
-						{ at: 22, value: 1 },
-					],
-				},
-			},
-			{
-				id: "kicker",
-				src: "kicker",
-				track: 3,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: layout.kicker.rect,
-			},
-			{
-				id: "title",
-				src: "title",
-				track: 4,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: layout.title.rect,
-				transform: {
-					ty: [
-						{ at: 0, value: 22, ease: "smooth" },
-						{ at: 24, value: 0 },
-					],
-					...fadeIn(20),
-				},
-			},
+			...frameClips(MECHANISM_FRAMES, size, layout),
+			titleClip(MECHANISM_FRAMES, layout),
 			{
 				id: "meta",
 				src: "meta",
@@ -507,15 +552,6 @@ export const buildToolFilm = (
 				duration: MECHANISM_FRAMES - 150,
 				rect: layout.steps.rect,
 				transform: fadeIn(24),
-			},
-			{
-				id: "footer",
-				src: "footer",
-				track: 8,
-				at: 0,
-				in: 0,
-				duration: MECHANISM_FRAMES,
-				rect: layout.footer.rect,
 			},
 		],
 	};
@@ -677,15 +713,7 @@ export const buildMechanismFilm = (
 	}
 	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
-		bg: { type: "solid", color: PAPER },
-		hairline: { type: "solid", color: RULE },
-		rule: { type: "solid", color: RUBRIC },
-		kicker: textMedia(`${book.toUpperCase()}  ·  MECHANISM`, {
-			size: layout.kicker.size,
-			color: MUTED,
-			font: FONT_MONO,
-			tracking: 0.16,
-		}),
+		...frameMedia(book, "MECHANISM", layout, `${mechanism.slug}  ·  mechanism`),
 		title: textMedia(title, {
 			size: layout.title.size,
 			color: INK,
@@ -723,11 +751,6 @@ export const buildMechanismFilm = (
 			font: FONT_MONO,
 			tracking: 0.18,
 		}),
-		footer: textMedia(`${mechanism.slug}  ·  mechanism`, {
-			size: layout.footer.size,
-			color: FAINT,
-			font: FONT_MONO,
-		}),
 	};
 	if (testText) {
 		media.test = textMedia(testText, {
@@ -744,77 +767,9 @@ export const buildMechanismFilm = (
 		isNot: 270,
 		...(testText ? { test: 400 } : {}),
 	};
-	const full: [number, number, number, number] = [
-		0,
-		0,
-		size.width,
-		size.height,
-	];
 	const clips: Array<Record<string, unknown>> = [
-		{
-			id: "bg",
-			src: "bg",
-			track: 0,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: full,
-		},
-		{
-			id: "top_hairline",
-			src: "hairline",
-			track: 1,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: [
-				layout.kicker.rect[0],
-				size.width === 1920 ? 134 : 162,
-				size.width - layout.kicker.rect[0] * 2,
-				2,
-			],
-		},
-		{
-			id: "rule",
-			src: "rule",
-			track: 2,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: layout.rule,
-			transform: {
-				anchor_x: layout.rule[0],
-				scale_x: [
-					{ at: 0, value: 0, ease: "smooth" },
-					{ at: 22, value: 1 },
-				],
-			},
-		},
-		{
-			id: "kicker",
-			src: "kicker",
-			track: 3,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: layout.kicker.rect,
-		},
-		{
-			id: "title",
-			src: "title",
-			track: 4,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: layout.title.rect,
-			transform: {
-				ty: [
-					{ at: 0, value: 24, ease: "smooth" },
-					{ at: 24, value: 0 },
-				],
-				...fadeIn(20),
-			},
-		},
+		...frameClips(MECHANISM_FRAMES, size, layout),
+		titleClip(MECHANISM_FRAMES, layout),
 		{
 			id: "def",
 			src: "def",
@@ -864,15 +819,6 @@ export const buildMechanismFilm = (
 			duration: MECHANISM_FRAMES - 270,
 			rect: layout.isNot.rect,
 			transform: fadeIn(24),
-		},
-		{
-			id: "footer",
-			src: "footer",
-			track: 11,
-			at: 0,
-			in: 0,
-			duration: MECHANISM_FRAMES,
-			rect: layout.footer.rect,
 		},
 	];
 	if (orientation === "landscape") {
@@ -974,15 +920,7 @@ export const buildReleaseFilm = (
 	}
 	layout.rule = evenRect(layout.rule);
 	const media: Record<string, Record<string, unknown>> = {
-		bg: { type: "solid", color: PAPER },
-		hairline: { type: "solid", color: RULE },
-		rule: { type: "solid", color: RUBRIC },
-		kicker: textMedia(`${book.toUpperCase()}  ·  RELEASE NOTES`, {
-			size: layout.kicker.size,
-			color: MUTED,
-			font: FONT_MONO,
-			tracking: 0.16,
-		}),
+		...frameMedia(book, "RELEASE NOTES", layout),
 		version: textMedia(`v${release.version}`, {
 			size: layout.version.size,
 			color: RUBRIC,
@@ -1027,12 +965,6 @@ export const buildReleaseFilm = (
 		highlights: 150,
 		sections: 300,
 	};
-	const full: [number, number, number, number] = [
-		0,
-		0,
-		size.width,
-		size.height,
-	];
 	return {
 		version: 1,
 		rate: String(FPS),
@@ -1040,47 +972,7 @@ export const buildReleaseFilm = (
 		markers,
 		media,
 		clips: [
-			{
-				id: "bg",
-				src: "bg",
-				track: 0,
-				at: 0,
-				in: 0,
-				duration: RELEASE_FRAMES,
-				rect: full,
-			},
-			{
-				id: "top_hairline",
-				src: "hairline",
-				track: 1,
-				at: 0,
-				in: 0,
-				duration: RELEASE_FRAMES,
-				rect: [
-					layout.kicker.rect[0],
-					size.width === 1920 ? 134 : 162,
-					size.width - layout.kicker.rect[0] * 2,
-					2,
-				],
-			},
-			{
-				id: "rule",
-				src: "rule",
-				track: 2,
-				at: 0,
-				in: 0,
-				duration: RELEASE_FRAMES,
-				rect: layout.rule,
-			},
-			{
-				id: "kicker",
-				src: "kicker",
-				track: 3,
-				at: 0,
-				in: 0,
-				duration: RELEASE_FRAMES,
-				rect: layout.kicker.rect,
-			},
+			...frameClips(RELEASE_FRAMES, size, layout),
 			{
 				id: "version",
 				src: "version",
@@ -1091,22 +983,7 @@ export const buildReleaseFilm = (
 				rect: layout.version.rect,
 				transform: fadeIn(18),
 			},
-			{
-				id: "title",
-				src: "title",
-				track: 5,
-				at: 0,
-				in: 0,
-				duration: RELEASE_FRAMES,
-				rect: layout.title.rect,
-				transform: {
-					ty: [
-						{ at: 0, value: 22, ease: "smooth" },
-						{ at: 24, value: 0 },
-					],
-					...fadeIn(20),
-				},
-			},
+			titleClip(RELEASE_FRAMES, layout, 5),
 			{
 				id: "summary",
 				src: "summary",

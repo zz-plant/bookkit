@@ -78,9 +78,9 @@ export const bookConfig = {
 		kicker: "Runbook",
 		proof: "Every action has an owner, a drill, and an escalation.",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description:
-				"The incident patterns behind these actions, and how to recognize each one.",
+				"The incident mechanisms behind these actions, and how to recognize each one.",
 		},
 	},
 	readHub: {
@@ -109,7 +109,7 @@ export const bookConfig = {
 		],
 	},
 	mechanismsIndex: {
-		lede: "Recurring incident patterns, how to recognize each one, and what to do first.",
+		lede: "Recurring incident mechanisms, how to recognize each one, and what to do first.",
 	},
 	// Linked from the home page under "Other books".
 	relatedBooks: [

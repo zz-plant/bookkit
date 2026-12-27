@@ -1,6 +1,6 @@
 ---
 const { isReadRoute = false, isReadDetailRoute = false } = Astro.props;
-// "page" only on the hub itself; below it "Read" marks the section the reader is in.
+// "page" only on the hub itself; below it "Reading hub" marks the section the reader is in.
 const readLinkCurrent = isReadRoute
 	? isReadDetailRoute
 		? "true"
@@ -13,7 +13,7 @@ const readLinkCurrent = isReadRoute
     href="/read"
     aria-current={readLinkCurrent}
   >
-    Read
+    Reading hub
   </a>
   <button type="button" data-mobile-search aria-controls="search-panel" aria-expanded="false">Search</button>
   <button type="button" data-mobile-menu aria-controls="site-nav-more" aria-expanded="false">Menu</button>

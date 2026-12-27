@@ -120,9 +120,9 @@ a static build serves only the `GET /api/mcp.json` manifest and never answers
 
 The server also offers three prompts (`prompts/list`, `prompts/get`), which a client shows its user as ready-made requests. Each carries the entry it names, so it works without tool calls:
 
-- `bookkit.apply_mechanism` (`mechanism`, `situation`): runs the mechanism's tests on the reader's situation, checks what it is not, and only then says whether it applies.
-- `bookkit.run_tool` (`tool`, `situation` optional): walks through one tool a step at a time, waiting for each, and stops where failure looks like the tool says.
-- `bookkit.draft_chapter` (`chapter`): drafts with the contract and `check_content`, and calls `write_content` only when the author says to.
+- `bookkit.apply_mechanism` (`mechanism`, `situation`): runs the mechanism's tests on the reader's situation, asks for missing facts, marks undecidable tests inconclusive, checks what it is not, and only then says whether it applies.
+- `bookkit.run_tool` (`tool`, `situation` optional): checks the situation against the toolkit action's trigger first, then walks through it one step at a time, waiting for each, and stops where failure looks like the action says.
+- `bookkit.draft_chapter` (`chapter`): drafts plain Markdown with the contract and `check_content`, keeps the book's voice and planned sections, and calls `write_content` only when the author says to.
 
 An entry is named by its slug or its file name.
 

@@ -71,7 +71,7 @@ export const defaultReadHubConfig: ReadHubConfig = {
 		{
 			id: "solve-now",
 			title: "Solve a problem",
-			description: "Name the pattern, then pick an action.",
+			description: "Name the mechanism, then pick an action.",
 			sectionKeys: ["mechanisms", "toolkit"],
 		},
 		{

@@ -240,7 +240,7 @@ const triageDataPayload = JSON.stringify({ mechanisms, tools });
       actEyebrow.className = "eyebrow";
       actEyebrow.textContent = matchingTool
         ? `Action · ${matchingTool.timeboxMinutes || 10} minutes`
-        : "No action yet · check the match";
+        : "No matching action yet.";
       actionCard.appendChild(actEyebrow);
 
       const actTitle = document.createElement("h3");

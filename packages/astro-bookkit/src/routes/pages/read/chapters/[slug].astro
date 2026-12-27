@@ -123,9 +123,9 @@ const chapterEyebrow = [
 	// A chapter too short to count as drafted is an outline, and says so.
 	frontmatter.status === "published"
 		? null
-		: isStub
-			? "in progress"
-			: (frontmatter.status ?? "draft"),
+		: frontmatter.status === "in-review"
+			? "in review"
+			: "in progress",
 ]
 	.filter(Boolean)
 	.join(" · ");

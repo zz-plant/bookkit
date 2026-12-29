@@ -37,7 +37,7 @@ Entity types: `mechanism`, `toolkit`, `chapter`, `example`, `glossary`.
 
 ### Frame enforcement
 
-A **frame** is a declared sequence of structural steps (e.g. Recognition → Exoneration → Mechanism → Agency). The validator checks that required steps are structurally present in chapter headings — not implied in prose. A heading counts for a step when its whole text slugs to the step's id, as the site slugs heading ids: `## Failure Modes` counts for `failure-modes`.
+A **frame** is a declared sequence of structural steps (e.g. Recognition → Exoneration → Mechanism → Agency). The validator checks that required steps are present as chapter headings; mentioning them in prose doesn't count. A heading counts for a step when its whole text slugs to the step's id, as the site slugs heading ids: `## Failure Modes` counts for `failure-modes`.
 
 ```ts
 import { defaultFrames, frameStepsInPage, validateFrameSteps } from "@bookkit/astro-bookkit";
@@ -128,6 +128,6 @@ Test files sit beside the modules they cover: the graph engine, schema validatio
 
 ## License
 
-CC0 1.0 Universal — public domain.
+CC0 1.0 Universal (public domain).
 
 The PDF export embeds subsets of Noto Sans, which the `@fontsource/noto-sans` dependency installs under the SIL Open Font License 1.1 (its `LICENSE` file). The OFL allows embedding the font in documents and distributing those documents under any license; the font files are not part of this package.

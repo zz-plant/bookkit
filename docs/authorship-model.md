@@ -1,41 +1,39 @@
 # The Book as Software
 
-A book is a specification that compiles into coherent reader experiences, not a static pile of chapters. This document defines the authorship model that makes that possible.
+In Bookkit, a book is a specification that compiles into the formats readers use. This document describes how an author works that way.
 
 ---
 
 ## The problem
 
-Documentation systems render markdown into HTML. They don't answer the questions that matter:
+Documentation systems render markdown into HTML. They can't tell you:
 
 - Does this chapter cover the structural steps it claims to?
-- Are these concepts properly bounded, or drifting into vague prose?
+- Are these concepts properly bounded?
 - If you swap an example, does the mechanism still mean the same thing?
-- If the technology stack changes, does the book break or evolve?
+- If the technology stack changes, does the book still work?
 
-Traditional publishing treats a book as finished when printed. The result is content that rots, structure that decays, and governance that depends on human memory.
+Traditional publishing treats a book as finished when it's printed. After that, the content goes out of date, and keeping the structure consistent depends on people remembering it.
 
 ---
 
-## Pillar 1 — Authorship as framing
+## Pillar 1: Authorship as framing
 
-In traditional publishing, an author writes prose and hopes the reader finds the structure. In Bookkit, authorship starts with two kinds of declarations:
+In traditional publishing, an author writes prose and hopes the reader finds the structure. In Bookkit, the author starts by declaring two things:
 
 ### Frames
 
-A **frame** is a shared structural contract — a sequence of steps that every book in a given domain must cover. For example, an intervention book must include Recognition, Exoneration, Mechanism, and Agency. The compiler checks that these steps appear as headings. Not implied in prose. Not buried in paragraphs. Structurally present.
-
-Frames are not table-of-contents templates. They are enforceable schemas. The author declares what must exist; the compiler verifies it does.
+A **frame** is a sequence of steps that every book in a given domain must cover. For example, an intervention book must include Recognition, Exoneration, Mechanism, and Agency. The compiler checks that these steps appear as headings. Mentioning them in a paragraph doesn't count.
 
 ### Mechanism contracts
 
-Each named concept in the book — a mechanism — carries its own structural contract:
+Each named concept in the book is a mechanism, with its own contract:
 
-- **Boundaries** (`is` / `isNot`) — what the mechanism covers and what it explicitly excludes.
-- **Predictions** — testable claims about what happens when the mechanism is active.
-- **Tests** — questions you can ask to verify the mechanism is real.
+- **Boundaries** (`is` / `isNot`): what the mechanism covers and what it excludes.
+- **Predictions**: testable claims about what happens when the mechanism is active.
+- **Tests**: questions you can ask to verify the mechanism is real.
 
-These contracts prevent concept drift. A mechanism means the same thing on page 1 and page 200 because the boundaries are declared, not implied.
+Because the boundaries are written down, a mechanism can mean the same thing on page 1 and page 200.
 
 | Traditional | Bookkit |
 |---|---|
@@ -45,17 +43,17 @@ These contracts prevent concept drift. A mechanism means the same thing on page 
 
 ---
 
-## Pillar 2 — The recompilable book
+## Pillar 2: The recompilable book
 
-A traditional book is frozen at print time. A Bookkit book is a living codebase with strict separation of concerns:
+A Bookkit book can be rebuilt at any time, because its three layers are kept apart:
 
 | Layer | Owns | What it holds |
 |---|---|---|
-| **Author decisions** | Scarce, irreversible choices | Pedagogical strategy, mechanism boundaries, reader objectives |
-| **Engine logic** | Reusable expression | Rendering, search, exports, AI integration, MCP surface |
-| **Content bindings** | Replaceable data | Chapters, examples, glossary, tools — structured MDX with typed frontmatter |
+| **Author decisions** | Choices that are few and hard to reverse | Pedagogical strategy, mechanism boundaries, reader objectives |
+| **Engine logic** | Reusable expression | Rendering, search, exports, AI integration, MCP |
+| **Content bindings** | Replaceable data | Chapters, examples, glossary, tools: structured MDX with typed frontmatter |
 
-**The key insight:** author decisions and engine expression are decoupled. Engine upgrades — new export formats, new AI features, new MCP tools — propagate to every book without touching content. Content edits don't break the build.
+An engine upgrade, such as a new export format or MCP tool, reaches every book without touching its content. Content edits don't break the build.
 
 **Constraints, and what holds each one:**
 
@@ -68,27 +66,23 @@ A traditional book is frozen at print time. A Bookkit book is a living codebase 
 
 ---
 
-## Pillar 3 — Machine-parseable content
+## Pillar 3: Machine-parseable content
 
-Books are not just read by humans. They are queried, validated, and extended by machines. Bookkit's content is structured enough for AI agents to reason about deterministically:
+People read the book, and programs and AI agents can query and check it too. The content has enough structure for a tool to answer these without guessing:
 
 - Validate structure: "Does this book cover its required frame steps?"
 - Check boundaries: "Do these mechanism definitions overlap?"
 - Discover content: "What mechanisms does this book define, and what tools are bound to each?"
 - Trigger builds: "Compile this book and generate the export artifacts."
 
-This is not a chatbot bolted onto a book. The content carries enough structure that tools can reason about it without hallucinating.
-
 ---
 
-## What changes
+## What changes for the author
 
-When you treat a book as software, several things stop being optional:
-
-- **Structure becomes enforceable.** Frame steps are checked by `validate`, not reviewed by memory.
-- **Examples become swappable.** Changing a case study doesn't change the mechanism it illustrates.
-- **The stack becomes replaceable.** The same content compiles into web, PDF, EPUB, or API output.
-- **Authorship becomes durable.** Decisions are explicit and machine-checkable. They survive tooling changes.
+- `validate` checks the frame steps, so nobody has to remember them.
+- You can change a case study without changing the mechanism it illustrates.
+- The same content compiles into web, PDF, EPUB, or API output.
+- Your decisions are written down where a check can read them, so they outlast a change of tools.
 
 ---
 
@@ -107,7 +101,7 @@ content (MDX + typed frontmatter) + book configuration
   graph ordering     (prerequisite-based reading sequences)
         │
         ▼
-  compiler outputs   (read UI, APIs, exports, MCP surface)
+  compiler outputs   (read UI, APIs, exports, MCP)
 ```
 
 Each layer is independently testable. Validation fails with actionable errors: what failed, where, and how to fix it.

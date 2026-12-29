@@ -34,14 +34,14 @@
 
 `bun run bookkit export [book] --film [--out <dir>]` writes deterministic [Bloodshot](https://github.com/anomalyco/bloodshot) JSON projects from the book's records to `apps/<book>/exports/film/` (or `--out`):
 
-- `mechanisms/<slug>.json` — a 10-second, 1920×1080, 60 fps mechanism explainer: title, definition, `is`, `isNot`, first test.
-- `tools/<slug>.json` — a 10-second toolkit-action card: name, timebox, mechanism, trigger, numbered steps.
-- `releases/<id>.json` — an 8-second release-note clip: version, title, summary, highlights, changed sections.
+- `mechanisms/<slug>.json`: a 10-second, 1920×1080, 60 fps mechanism explainer: title, definition, `is`, `isNot`, first test.
+- `tools/<slug>.json`: a 10-second toolkit-action card: name, timebox, mechanism, trigger, numbered steps.
+- `releases/<id>.json`: an 8-second release-note clip: version, title, summary, highlights, changed sections.
 - Each also has a `.vertical.json` at 1080×1920 and an `.srt` caption file timed to its markers.
-- `manifest.json` — the bundle version (a content hash), fps, and each project's paths and markers.
-- `fonts/` — Newsreader (book voice) and Fragment Mono (apparatus), with their SIL OFL licenses.
-- `render.sh` — validates, measures, and renders every project into `renders/` from a Bloodshot checkout.
-- `README.md` — the Bloodshot commands to validate, measure text overflow, render, add captions, and run QA.
+- `manifest.json`: the bundle version (a content hash), fps, and each project's paths and markers.
+- `fonts/`: Newsreader (book voice) and Fragment Mono (apparatus), with their SIL OFL licenses.
+- `render.sh`: validates, measures, and renders every project into `renders/` from a Bloodshot checkout.
+- `README.md`: the Bloodshot commands to validate, measure text overflow, render, add captions, and run QA.
 
 The films follow Bookkit's reader typography: paper `#f7f4ed`, ink `#1d1b17`, one rubric accent `#a3301c`, Newsreader for prose and Fragment Mono for apparatus, hairline rules instead of gradients or cards.
 

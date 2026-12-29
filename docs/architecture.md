@@ -1,34 +1,31 @@
 # Architecture
 
-Canonical description of how this workspace is put together: what the parts are, which direction they depend on each other, and where a given change belongs.
+How this workspace is put together: what the parts are, which direction they depend on each other, and where a given change belongs.
 
-- [`AGENTS.md`](../AGENTS.md) is the **law** — the invariants you may not break.
-- [`docs/design-notes.md`](./design-notes.md) is the **case law** — why each invariant exists.
-- This document is the **map** — what actually exists and how it fits.
+- [`AGENTS.md`](../AGENTS.md) has the rules you may not break.
+- [`docs/design-notes.md`](./design-notes.md) explains why each rule exists.
 
-Verified by `bun run check:architecture`, which fails CI when this document and the tree disagree. The machine-checked regions are marked in the source; edit them alongside the code they describe.
+`bun run check:architecture` fails CI when this document and the tree disagree. The machine-checked regions are marked in the source; edit them alongside the code they describe.
 
 ---
 
-## The one-paragraph version
+## In one paragraph
 
-Bookkit compiles a book the way a toolchain compiles a program. An author declares intent in `book.config.ts`; content binds to that intent as structured MDX; a shared engine validates the result against a frame, derives a reading graph from declared prerequisites, and emits artifacts — a read UI, exports, an MCP endpoint, and for runbook books a coverage matrix. Books never fork the engine, and the engine never learns a book's name.
+Bookkit compiles a book the way a toolchain compiles a program. An author sets out the book's intent in `book.config.ts` and writes the content as structured MDX. A shared engine checks the result against a frame, works out a reading graph from the declared prerequisites, and produces a read UI, exports, an MCP endpoint, and a coverage matrix for runbook books. Books never fork the engine, and the engine has no code for any particular book.
 
 ---
 
 ## Three layers, one rule
 
-The layering is the load-bearing decision in the repo. Everything else follows from it.
-
 | Layer | Lives in | Changes | Owned by |
 | --- | --- | --- | --- |
-| **Author decisions** | `apps/<book>/src/book.config.ts` | rarely; each change is a deliberate act | the author |
+| **Author decisions** | `apps/<book>/src/book.config.ts` | rarely, and on purpose | the author |
 | **Engine / compiler** | `packages/astro-bookkit/**` | when a capability is needed by *any* book | engine contributors |
 | **Content bindings** | `apps/<book>/src/content/book/**` | continuously | writers |
 
-**The rule:** behavior flows down, never up. The engine knows nothing about a specific book. A book expresses variation through config or through an engine capability — never through book-specific logic in content files, and never by forking the engine.
+**The rule:** behavior flows down, never up. The engine knows nothing about a specific book. When a book needs something different, use config or add an engine capability. Never put book-specific logic in content files, and never fork the engine.
 
-`bun run check:separation` enforces the bottom of this: content bindings are data-only, no imports, no `<script>`, no `<style>`.
+`bun run check:separation` enforces this for content bindings: they hold data only, with no imports, `<script>`, or `<style>`.
 
 ```mermaid
 flowchart TD
@@ -41,9 +38,9 @@ flowchart TD
 
 ## Two pipelines
 
-The same content tree is read by two independent pipelines. They share record shapes but not code paths, and confusing them is the most common way to put a change in the wrong place.
+Two independent pipelines read the same content tree. They share record shapes but not code paths. Mixing them up is the most common way to put a change in the wrong place.
 
-### Render pipeline — Astro, at dev/build time
+### Render pipeline (Astro, at dev/build time)
 
 Content reaches the engine through `virtual:bookkit/book`, a Vite module the `bookkit()` integration (`integration.ts`) serves from the app being built: it imports the app's `book.config.ts` and globs its `src/content/book/**` from the project root. The integration also injects the engine's routes (`routes/pages/**`) and middleware into every book with Astro's `injectRoute` and `addMiddleware`, so a book app holds config and content, not code.
 
@@ -58,9 +55,9 @@ flowchart LR
     RT --> OUT
 ```
 
-`OUT` is a plain `dist/` directory. `bun run check:build` verifies it is deployable and `bun run bookkit deploy` publishes it as Cloudflare Workers static assets (see [Publishing](./guide/publishing.md)). Anything that needs a request handler at runtime — MCP JSON-RPC — is inert on that static host; the client code degrades rather than breaking. The MCP endpoint still answers tool calls in `bookkit dev`.
+`OUT` is a plain `dist/` directory. `bun run check:build` verifies it is deployable and `bun run bookkit deploy` publishes it as Cloudflare Workers static assets (see [Publishing](./guide/publishing.md)). Anything that needs a request handler at runtime, such as MCP JSON-RPC, does nothing on that static host, and the client code carries on without it. The MCP endpoint still answers tool calls in `bookkit dev`.
 
-### Governance pipeline — Bun CLI, at check time
+### Governance pipeline (Bun CLI, at check time)
 
 Nothing here touches Astro. Scripts read the content tree and corpus from disk, parse frontmatter into records, and run validators and analyzers over them.
 
@@ -76,9 +73,9 @@ flowchart LR
     N --> X["exit code → CI gate"]
 ```
 
-The MCP endpoint is a third surface over the *same* governance pipeline: `mcp/` wraps the validators and the workspace reader behind JSON-RPC so an agent gets the identical answers the CLI gives. Some of its tools (`status`, `bets`, `check_corpus`, `compile_book`, and others) run the workspace's CLI as a subprocess (`bun scripts/…` or a package script) instead of importing it: a dependency on `scripts/` that the module map's import rule cannot see. `packages/create-bookkit`'s tests keep it whole: every script a tool starts by path is vendored into a new project, and every package script it runs is in that project's `package.json`. A file check has one context, `bookCheckContext` in `validators/`, which `validate`, `check_content`, a draft's gate, and `bookkit define` all use. Cross-book mechanism identity is governed against `corpus.json` and `corpus-judgments.json`, ensuring stable slugs across books.
+The MCP endpoint uses the *same* governance pipeline: `mcp/` puts the validators and the workspace reader behind JSON-RPC, so an agent gets the same answers the CLI gives. Some of its tools (`status`, `bets`, `check_corpus`, `compile_book`, and others) run the workspace's CLI as a subprocess (`bun scripts/…` or a package script) instead of importing it: a dependency on `scripts/` that the module map's import rule cannot see. `packages/create-bookkit`'s tests keep it whole: every script a tool starts by path is vendored into a new project, and every package script it runs is in that project's `package.json`. A file check has one context, `bookCheckContext` in `validators/`, which `validate`, `check_content`, a draft's gate, and `bookkit define` all use. Mechanism identity across books is checked against `corpus.json` and `corpus-judgments.json`, so slugs stay stable.
 
-**Where a change goes:** rendering, routing, or reader UI → render pipeline. Rules, checks, suggestions, or anything CI should fail on → governance pipeline. A new *record field* usually touches both — the schema (`schemas/`) and the CLI record parser (`scripts/lib/load-book.ts`).
+**Where a change goes:** rendering, routing, or reader UI → render pipeline. Rules, checks, suggestions, or anything CI should fail on → governance pipeline. A new *record field* usually touches both: the schema (`schemas/`) and the CLI record parser (`scripts/lib/load-book.ts`).
 
 ---
 
@@ -88,10 +85,10 @@ The MCP endpoint is a third surface over the *same* governance pipeline: `mcp/` 
 
 | Path | Contains |
 | --- | --- |
-| `apps/` | one directory per book — config, content bindings, and only the pages it serves differently |
+| `apps/` | one directory per book: config, content bindings, and only the pages it serves differently |
 | `packages/astro-bookkit` | the engine: schemas, frames, validators, graph, analyzers, MCP, exports, UI |
 | `packages/create-bookkit` | standalone project generator; vendors the engine, and the scripts the CLI and checks import (found by following their relative imports), so output needs no registry |
-| `scripts/` | CLI entrypoints — governance gates, scaffolds, compile/export tasks; tests live beside their source as `*.test.ts`, here and in the packages |
+| `scripts/` | CLI entrypoints: governance gates, scaffolds, compile/export tasks; tests live beside their source as `*.test.ts`, here and in the packages |
 | `docs/` | this document, design notes, authorship model, bets, debt register, the user guide (`docs/guide/`), and earlier changelog months (`docs/changelog/`) |
 | `.github/workflows/` | CI quality gate |
 
@@ -116,7 +113,7 @@ Every book binds content into the same fixed sections. Adding a section is an en
 | Section | Holds | Identity |
 | --- | --- | --- |
 | `chapters/` | prose; the overview chapter carries the frame's required headings | file order + prerequisites |
-| `mechanisms/` | named, bounded concepts with `is` / `isNot` and testable predictions | **stable slug** — redefinition is breaking |
+| `mechanisms/` | named, bounded concepts with `is` / `isNot` and testable predictions | **stable slug**; redefining one is a breaking change |
 | `toolkit/` | action primitives: ≤10 minutes, executable, failure-resilient | stable slug |
 | `examples/` | illustrations of a mechanism in a concrete domain | replaceable by design |
 | `glossary/` | terms registered so they are not floating concepts | term |
@@ -128,20 +125,20 @@ Every book binds content into the same fixed sections. Adding a section is an en
 
 ## Engine module map
 
-Tiers are enforced: **a module may only import from a strictly lower tier**, so two modules on one tier never import each other. `check:architecture` computes the real import graph — value imports only, since type-only edges vanish at build time — and fails on any violation.
+Tiers are enforced: **a module may only import from a strictly lower tier**, so two modules on one tier never import each other. `check:architecture` computes the real import graph (value imports only, since type-only edges vanish at build time) and fails on any violation.
 
 <!-- architecture:modules:start -->
 
 | Module | Tier | Owns |
 | --- | --- | --- |
 | `utils/` | 0 | small shared helpers with no engine dependencies, including the content index (one entry per record, by slug), the one frontmatter parser, the one Markdown parser (blocks, inline text, raw HTML, and the ids the site gives headings) that the exports, the search index, and the frame check share, the "did you mean" for a mistyped name, request limits, the author-token check for API routes, the book's data folder where those routes keep what readers send, the one rule for which links a book keeps, the one allowlist of the raw HTML its content may hold, and the check that keeps a test's scratch workspace from resolving to the repository around it |
-| `schemas/` | 0 | Zod frontmatter schemas — the record contract for every content section |
+| `schemas/` | 0 | Zod frontmatter schemas: the record contract for every content section |
 | `styles/` | 0 | `bookkit.css`, the shipped stylesheet: an ordered list of `@import`s whose order is the cascade, and `partials/`, the rules it imports, one file per reader surface |
 | `frames/` | 0 | frame registry, definitions, and built-in frames (intervention, field-guide, runbook) with duplicate-step validation |
 | `markdown/` | 1 | page facts read from MDX source (the opening paragraph, the word count); the Markdown-tree step that keeps unsafe links and raw HTML out of the site's pages; the deprecated heading-id rehype plugin |
 | `releases/` | 1 | release notes, versions, RSS |
 | `exports/` | 1 | PDF and EPUB generation |
-| `suggestions/` | 1 | deterministic analyzers — overlap (per book and across a corpus of books), concept triage, example audit, prerequisites, runbook coverage |
+| `suggestions/` | 1 | deterministic analyzers: overlap (per book and across a corpus of books), concept triage, example audit, prerequisites, runbook coverage |
 | `validators/` | 1 | book, frame, release-note, and separation validation, and the book.config.ts values they read; content contracts, the per-file checker, and scaffolds built from them; the `NormalizedErrorPayload` shape |
 | `search/` | 2 | search index construction and querying |
 | `seo/` | 2 | sitemap, metadata, indexability rules, link-preview images, site icons |
@@ -163,7 +160,7 @@ Zero import cycles exist in the engine. All modules form a strict DAG across tie
 
 <!-- architecture:cycles:end -->
 
-Anything else is a violation. Fix it by moving shared code down a tier or inverting the dependency — not by adding a line here.
+Anything else is a violation. Fix it by moving shared code down a tier or inverting the dependency. Don't add a line here.
 
 ---
 
@@ -179,26 +176,24 @@ Anything else is a violation. Fix it by moving shared code down a tier or invert
 | add a reader surface | `components/` or `layouts/` | package `exports` map; a page in `routes/pages/` if it needs its own URL |
 | add a book | `bun run new:book` | nothing in the engine |
 
-A change that does not fit a row above is usually in the wrong layer. The intended alternatives are always: **a new engine capability, or explicit configuration at the book layer.**
+A change that does not fit a row above is usually in the wrong layer. Use **a new engine capability, or explicit configuration at the book layer**, instead.
 
 ---
 
 ## What the architecture forbids
 
-These are the failure modes the gates exist to catch:
-
-- **book-specific logic in the engine** — no `if (book === "on-call")`, ever
-- **logic in content bindings** — caught by `check:separation`
-- **forking the engine for one book** — caught in review; the fix is config or capability
-- **redefining a mechanism slug** — a breaking change, not an edit
-- **weakening a validator to make a build pass** — fix the record instead
-- **a new import cycle** — caught by `check:architecture`
+- **Book-specific logic in the engine**: no `if (book === "on-call")`, ever.
+- **Logic in content bindings**: caught by `check:separation`.
+- **Forking the engine for one book**: caught in review. Use config or an engine capability.
+- **Redefining a mechanism slug**: this is a breaking change.
+- **Weakening a validator to make a build pass**: fix the record instead.
+- **A new import cycle**: caught by `check:architecture`.
 
 ---
 
 ## Keeping this document true
 
-This file is checked, not trusted:
+Run this after a change to the engine's structure:
 
 ```bash
 bun run check:architecture
@@ -206,4 +201,4 @@ bun run check:architecture
 
 It verifies that the module map lists every engine module once and only real ones, that every documented tier holds against the real import graph, that the declared cycles are exactly the cycles that exist, and that the workspace and content tables match the tree. It runs in CI alongside the other gates.
 
-If you add, rename, remove, or re-layer a module, this document is part of that change.
+If you add, rename, remove, or re-layer a module, update this document in the same change.

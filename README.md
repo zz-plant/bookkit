@@ -19,8 +19,6 @@ This repository carries five example books that compile to reader sites, PDFs, a
 
 It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on [Astro](https://astro.build). There is no editor and no CMS: you edit files, run `bun run bookkit`, and commit with git.
 
-> **The book as software.**
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/bookkit-check-dark.svg">
   <img src="docs/assets/bookkit-check-light.svg" width="880" alt="Terminal: grep shows a tool file that sets mechanism: root-cause-analysis and timeboxMinutes: 45. bun run bookkit check reports two errors, a timebox over 10 minutes and an unknown mechanism, each with a fix, and exits with code 1.">

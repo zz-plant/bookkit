@@ -61,7 +61,7 @@ It is the wrong tool for fiction, memoir, essays, or narrative history, and it i
 2. **Content binds to that intent** in `src/content/book/`. A chapter names the mechanisms it uses; an action names its mechanism.
 3. **The checks gate every change**: each file against its contract, content kept free of code (`check:separation`), one meaning per mechanism across books (`check:corpus`), and a build whose `dist/` passes `check:build`. `bun run verify` runs the checks a change needs.
 4. **Analyzers, agents, and judges propose; the author accepts.** Nothing they write skips a check ([Proposals, AI, and MCP](./docs/guide/ai.md)).
-5. **The build emits** the reader site, the PDF and EPUB, and, for a runbook book, the coverage matrix. The published site carries only a manifest for MCP; the endpoint answers under `bookkit dev`, and `bun run mcp` runs it without a site ([Publishing](./docs/guide/publishing.md)).
+5. **The build emits** the reader site, the PDF and EPUB, and, for a runbook book, the coverage matrix. `bun run mcp` serves the same records and checks to agents.
 
 A book is made of five kinds of record, each a folder of MDX files under `apps/<book>/src/content/book/`:
 

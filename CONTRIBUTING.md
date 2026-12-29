@@ -2,7 +2,7 @@
 
 You do not need full-system context to contribute safely. Pick a lane, run checks, and keep architecture boundaries intact.
 
-For commands see [`README.md`](./README.md), and for what each check enforces, [`docs/guide/`](./docs/guide/). For how the system is structured — layers, engine module map, import tiers — see [`docs/architecture.md`](./docs/architecture.md). For hard invariants see [`AGENTS.md`](./AGENTS.md).
+For commands see [`README.md`](./README.md), and for what each check enforces, [`docs/guide/`](./docs/guide/). For how the system is structured (layers, engine module map, import tiers), see [`docs/architecture.md`](./docs/architecture.md). For hard invariants see [`AGENTS.md`](./AGENTS.md).
 
 ---
 
@@ -101,7 +101,7 @@ Requirements:
 - keep validation errors actionable
 - include rationale in comments or PR notes
 - include before/after behavior in commit/PR description
-- respect engine module tiers — imports point strictly down; see the module map in [`docs/architecture.md`](./docs/architecture.md)
+- respect engine module tiers: imports point strictly down; see the module map in [`docs/architecture.md`](./docs/architecture.md)
 - if you add, rename, remove, or re-layer a module, update `docs/architecture.md` in the same change
 
 ---

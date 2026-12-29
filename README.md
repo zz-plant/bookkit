@@ -13,7 +13,7 @@
 
 <sub>Two pages of the On-Call Runbook as Bookkit builds it: the Incident Triage mechanism, and the 10-minute tool that applies it.</sub>
 
-Bookkit compiles a nonfiction book, written as MDX files, into a website with search, a PDF, an EPUB, and an MCP endpoint for AI agents. Each file is a typed record (a chapter, a mechanism, an action, an example, or a glossary entry), and Bookkit checks every record against its contract before it builds or publishes the book.
+Bookkit compiles a nonfiction book, written as MDX files, into a website with search, a PDF, and an EPUB. While you work on it, a local MCP server lets AI agents read and check the book. Each file is a typed record (a chapter, a mechanism, an action, an example, or a glossary entry), and Bookkit checks every record against its contract before it builds or publishes the book.
 
 This repository carries five example books that compile to reader sites, PDFs, and EPUBs, and the same records export as deterministic Bloodshot film projects (`bun run bookkit export <book> --film`).
 
@@ -30,7 +30,7 @@ It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on
 
 ## Why Bookkit exists
 
-**What it is.** Bookkit is a compiler and governance layer for nonfiction books that name causes and give readers actions. An author writes typed MDX records; Bookkit checks their contracts, keeps mechanism identity stable across books, and compiles the same source into a reader site, PDF, EPUB, an MCP endpoint, structured JSON, and deterministic film projects.
+**What it is.** Bookkit is a compiler and governance layer for nonfiction books that name causes and give readers actions. An author writes typed MDX records; Bookkit checks their contracts, keeps mechanism identity stable across books, and compiles the same source into a reader site, PDF, EPUB, structured JSON, and deterministic film projects. A local MCP server gives agents the same records and checks.
 
 **Where it fits.** Bookkit sits between the tools an author writes in — Markdown, git, an editor, an AI agent — and the places a book is read or used: a website, print, an e-reader, a slide of video, or an agent's context window. It is adjacent to static-site generators and docs platforms (Astro/Starlight, Docusaurus, GitBook), note tools, and AI writing assistants, but those render, store, or draft pages. Bookkit compiles records whose structure, claims, and actions are checked before anything is published. It is not an editor, a CMS, a blog engine, or a general documentation generator.
 
@@ -61,7 +61,7 @@ It is the wrong tool for fiction, memoir, essays, or narrative history, and it i
 2. **Content binds to that intent** in `src/content/book/`. A chapter names the mechanisms it uses; an action names its mechanism.
 3. **The checks gate every change**: each file against its contract, content kept free of code (`check:separation`), one meaning per mechanism across books (`check:corpus`), and a build whose `dist/` passes `check:build`. `bun run verify` runs the checks a change needs.
 4. **Analyzers, agents, and judges propose; the author accepts.** Nothing they write skips a check ([Proposals, AI, and MCP](./docs/guide/ai.md)).
-5. **The build emits** the reader site, the PDF and EPUB, the MCP endpoint, and, for a runbook book, the coverage matrix.
+5. **The build emits** the reader site, the PDF and EPUB, and, for a runbook book, the coverage matrix. The published site carries only a manifest for MCP; the endpoint answers under `bookkit dev`, and `bun run mcp` runs it without a site ([Publishing](./docs/guide/publishing.md)).
 
 A book is made of five kinds of record, each a folder of MDX files under `apps/<book>/src/content/book/`:
 

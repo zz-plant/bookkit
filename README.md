@@ -30,6 +30,8 @@ It is a set of command-line tools in a [Bun](https://bun.sh) workspace, built on
 
 ## Why Bookkit exists
 
+**What it is.** Bookkit is a compiler and governance layer for nonfiction books that name causes and give readers actions. An author writes typed MDX records; Bookkit checks their contracts, keeps mechanism identity stable across books, and compiles the same source into a reader site, PDF, EPUB, an MCP endpoint, structured JSON, and deterministic film projects.
+
 Most of the books people use under pressure are written as prose: incident runbooks, operating procedures, field guides, arguments that end in remedies. Prose makes some problems hard to see. You can't easily tell whether every action fits in ten minutes, whether a named cause has limits and tests, whether the overview covers the steps it promises, or whether two books use one name for two ideas. Editors and readers catch some of this from memory. AI makes it quick to write a lot of plausible text, so there's more to catch.
 
 Bookkit asks for that information in typed MDX records and checks it on every build. The same records become every format the book is published in.

@@ -1,7 +1,6 @@
 /**
  * The slug rule: lowercase letters, digits, and hyphens. The content schemas
- * hold every record's slug to it, and the reader endpoints (feedback,
- * analytics) hold the slugs readers send to it, so what reaches the author's
+ * hold every record's slug to it, so what reaches the author's
  * dashboards names a page of the book or is refused. No Zod here: the reader
  * script imports it too.
  */

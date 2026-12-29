@@ -81,10 +81,4 @@ describe("glossary terms a chapter uses before linking them", () => {
 			["Triage", 6, "triage"],
 		]);
 	});
-
-	it("matches a chapter to the terms of its own locale", () => {
-		expect(
-			lines("La severidad y la severity.\n", 'title: "A"\nlocale: es'),
-		).toEqual([["Severidad", 5, "severidad"]]);
-	});
 });

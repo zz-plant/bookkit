@@ -71,7 +71,7 @@ export const defaultReadHubConfig: ReadHubConfig = {
 		{
 			id: "solve-now",
 			title: "Solve a problem",
-			description: "Name the pattern, then pick an action.",
+			description: "Name the mechanism, then pick an action.",
 			sectionKeys: ["mechanisms", "toolkit"],
 		},
 		{
@@ -83,7 +83,7 @@ export const defaultReadHubConfig: ReadHubConfig = {
 	],
 	utilities: {
 		mode: "accordion",
-		title: "Release notes, downloads, and author tools",
+		title: "Release notes and downloads",
 		cards: [
 			{
 				title: "Updates",
@@ -92,11 +92,6 @@ export const defaultReadHubConfig: ReadHubConfig = {
 					{ label: "Release notes", href: "/release-notes" },
 					{ label: "Downloads", href: "/downloads" },
 				],
-			},
-			{
-				title: "For authors",
-				description: "Analytics and publishing tools.",
-				links: [{ label: "Author tools", href: readRoutes.tools }],
 			},
 		],
 	},

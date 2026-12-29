@@ -18,9 +18,6 @@ export const bookConfig = {
 			description: "Draft of __BOOK_TITLE__.",
 		},
 	},
-	features: {
-		aiQa: false,
-	},
 	objectives: {
 		readerStart:
 			"Who the reader is before the first page, and what they cannot do yet.",
@@ -53,8 +50,6 @@ export const bookConfig = {
 	// - mechanismsIndex: { lede, urgency }, the mechanisms index's line under
 	//   its title, and "urgent", "high-leverage" or "stabilize" by slug.
 	// - relatedBooks: [{ title, href, description? }], other books to link.
-	// - localization: other languages; the default is English only.
-	// - previewAccess: token-gated previews, which need a server runtime.
 } as const satisfies BookConfig;
 
 export default bookConfig;

@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { type Browser, chromium, errors, type LaunchOptions } from "playwright";
 import { repoRoot } from "../_lib";
 import { resolveDistFile } from "./a11y";
-import { serverRuntimeCopy } from "./book-workspace.fixture";
 import {
 	BUILD_DEADLINE_MS,
 	runChild,
@@ -14,9 +13,9 @@ import {
 } from "./child-process.fixture";
 
 /**
- * For the browser tests (`bun run test:browser`): a build of one of the
- * repo's books (static, or with a server runtime's pages), served as a
- * static host serves it, and Playwright's Chromium to read it. A test file calls `builtBookTests(book)` and writes
+ * For the browser tests (`bun run test:browser`): a static build of one of
+ * the repo's books, served as a static host serves it, and Playwright's
+ * Chromium to read it. A test file calls `builtBookTests(book)` and writes
  * its cases with the `it` that returns.
  *
  * On a loaded machine Chromium is slow, and the tests failed three ways:
@@ -395,51 +394,26 @@ export type BuiltBook = {
 	close: () => Promise<void>;
 };
 
-export type BuildOptions = {
-	/**
-	 * `"server"` builds the book as `site.runtime: "server"` would, so its
-	 * pages carry what needs a request handler (the Ask panel, feedback,
-	 * analytics), and serves those prerendered pages. The API routes are not
-	 * served: a case answers them with `page.route`, or they 404.
-	 */
-	runtime?: "static" | "server";
-};
-
 /**
  * Builds `book` (one of apps/) into a scratch folder, serves the build as a
  * static host serves a book (404.html for an address with no page), and
  * starts Chromium.
  */
-export const openBuiltBook = async (
-	book: string,
-	{ runtime = "static" }: BuildOptions = {},
-): Promise<BuiltBook> => {
+export const openBuiltBook = async (book: string): Promise<BuiltBook> => {
 	openBooks += 1;
 	clearTimeout(exitTimer);
 	const outDir = scratchBuildDir(`bookkit-browser-${book}-`);
 	let server: ReturnType<typeof Bun.serve> | undefined;
-	let workspace: string | undefined;
 	const done = () => {
 		server?.stop(true);
 		rmSync(outDir, { recursive: true, force: true });
-		if (workspace) rmSync(workspace, { recursive: true, force: true });
 		openBooks -= 1;
 		if (openBooks === 0) exitIfStillRunning(EXIT_GRACE_MS, stillRunning);
 	};
 	try {
-		let appDir = join(repoRoot(), "apps", book);
-		// A server build's prerender step imports the book's dependencies
-		// from its output, so that output stays in the workspace copy, where
-		// they resolve; a host serves what it puts under client/.
-		let buildDir = outDir;
-		let siteDir = outDir;
-		if (runtime === "server") {
-			const copy = serverRuntimeCopy(`browser-server-${book}-`, book);
-			workspace = copy.workspace;
-			appDir = copy.appDir;
-			buildDir = join(appDir, "dist");
-			siteDir = join(buildDir, "client");
-		}
+		const appDir = join(repoRoot(), "apps", book);
+		const buildDir = outDir;
+		const siteDir = outDir;
 		const build = runChild(
 			[process.execPath, "run", "build", "--outDir", buildDir],
 			{ cwd: appDir, deadlineMs: BUILD_DEADLINE_MS },
@@ -491,10 +465,10 @@ export const openBuiltBook = async (
  * returns the book's `origin` and the `it` its cases are written with,
  * which runs each through `runCase` within `CASE_TIMEOUT_MS`.
  */
-export const builtBookTests = (book: string, options: BuildOptions = {}) => {
+export const builtBookTests = (book: string) => {
 	let built: BuiltBook | undefined;
 	beforeAll(async () => {
-		built = await openBuiltBook(book, options);
+		built = await openBuiltBook(book);
 	}, OPEN_TIMEOUT_MS);
 	afterAll(() => built?.close(), CLOSE_TIMEOUT_MS);
 	const opened = (): BuiltBook => {

@@ -1,5 +1,3 @@
-import { sendJsonBeacon } from "../../layouts/book-layout/analytics-buffer";
-
 const safeGet = (key: string): string | null => {
 	try {
 		return localStorage.getItem(key);
@@ -172,24 +170,12 @@ const setupReleaseCard = (): void => {
 	releaseCard.appendChild(note);
 };
 
-const setupAnalyticsFunnel = (): void => {
+const setupStartedLinks = (): void => {
 	const funnelLinks = document.querySelectorAll("[data-funnel-step]");
 	funnelLinks.forEach((link) => {
 		link.addEventListener("click", () => {
-			const step = link.getAttribute("data-funnel-step");
-			if (!step) {
-				return;
-			}
+			if (!link.getAttribute("data-funnel-step")) return;
 			markReadHubStarted();
-			// Empty on a static build, which has no analytics handler.
-			sendJsonBeacon(document.body.dataset.analyticsEndpoint, {
-				type: "engagement",
-				title: `funnel:${step}`,
-				path: window.location.pathname,
-				durationSeconds: 0,
-				scrollDepth: 0,
-				timestamp: Date.now(),
-			});
 		});
 	});
 };
@@ -198,4 +184,4 @@ toggleUpdateFilter();
 setupBucketTabs();
 setupAccordion();
 setupReleaseCard();
-setupAnalyticsFunnel();
+setupStartedLinks();

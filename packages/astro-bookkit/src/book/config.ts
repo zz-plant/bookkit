@@ -1,4 +1,3 @@
-import type { PreviewAccessConfig } from "../preview/access";
 import type { BookSeoConfig } from "../seo/config";
 import type { BookLayoutConfig } from "./layout";
 import type { ReadHubQuickStartCard } from "./read-hub";
@@ -28,6 +27,11 @@ export type RelatedBook = {
 export type BookHomeConfig = {
 	/** A short label above the title, such as "Field guide". Empty for none. */
 	kicker?: string;
+	/**
+	 * One quiet sentence of proof under the home page's lede, shown with the
+	 * release version, date, and counts in the apparatus voice.
+	 */
+	proof?: string;
 	/** The "Where to start" card that opens the mechanisms index. */
 	mechanismsCard?: {
 		title?: string;
@@ -80,8 +84,6 @@ export type BookConfig = BookLayoutConfig &
 		slug: string;
 		status: string;
 		site: BookSeoConfig & { url: string };
-		/** Token-gated previews. Leave it out for none. */
-		previewAccess?: PreviewAccessConfig;
 		/** Who the reader is at the start, who they are at the end, and the change between. */
 		objectives: {
 			readerStart: string;

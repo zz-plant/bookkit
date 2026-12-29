@@ -14,28 +14,6 @@ export const bookConfig = {
 				"A runbook for on-call engineers: classify the alert, pick a safe first action, escalate to the right owner, and verify recovery.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"A lone on-call engineer with a pager alert and no clear first move.",
@@ -98,10 +76,11 @@ export const bookConfig = {
 	// Copy on the home page.
 	home: {
 		kicker: "Runbook",
+		proof: "Every action has an owner, a drill, and an escalation.",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description:
-				"The incident patterns behind these actions, and how to recognize each one.",
+				"The incident mechanisms behind these actions, and how to recognize each one.",
 		},
 	},
 	readHub: {
@@ -130,7 +109,7 @@ export const bookConfig = {
 		],
 	},
 	mechanismsIndex: {
-		lede: "Recurring incident patterns, how to recognize each one, and what to do first.",
+		lede: "Recurring incident mechanisms, how to recognize each one, and what to do first.",
 	},
 	// Linked from the home page under "Other books".
 	relatedBooks: [

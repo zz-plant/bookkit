@@ -2,18 +2,13 @@
 import BaseLayout from "../../../BaseLayout.astro";
 import ActionsByTrigger from "../../../../components/ActionsByTrigger.astro";
 import ContentIndexList from "../../../../components/ContentIndexList.astro";
-import {
-	buildLocalizedContentIndex,
-	createLocalizedContentList,
-	resolveLocalizedContent,
-} from "../../../../localization";
+import { contentEntries } from "../../../../utils/content-index";
 import { bookEntryPoints, bookConfig } from "../../../runtime";
 import { bookPageTitle } from "../../../../seo/page-meta";
 import { frameFrontDoor } from "../../../../frames/defaults";
 import {
 	actionsByTrigger,
 	type BookConfig,
-	buildTranslationLede,
 	readItemPath,
 	readRoutes,
 } from "../../../../book";
@@ -21,16 +16,14 @@ import { toolkitDisplayName } from "../../../../schemas";
 
 const config: BookConfig = bookConfig;
 const modules = bookEntryPoints.contentModules.toolkit;
-const locale = Astro.locals?.locale;
-const { items: toolItems, completeness } = createLocalizedContentList(modules, {
-	defaultLocale: "en",
-	locale,
-	mapEntry: ({ slug, module, isFallback }) => {
+const toolEntries = contentEntries(modules);
+const toolItems = toolEntries
+	.map(({ slug, module }) => {
 		const { frontmatter } = module;
 		const name = toolkitDisplayName(frontmatter);
 		return {
 			href: readItemPath("toolkit", slug),
-			title: isFallback ? `${name} (not yet translated)` : name,
+			title: name,
 			meta: [
 				frontmatter.mechanism,
 				frontmatter.timeboxMinutes ? `${frontmatter.timeboxMinutes} min` : null,
@@ -38,33 +31,22 @@ const { items: toolItems, completeness } = createLocalizedContentList(modules, {
 				.filter(Boolean)
 				.join(" · "),
 		};
-	},
-	sort: (a, b) => a.title.localeCompare(b.title),
-});
+	})
+	.sort((a, b) => a.title.localeCompare(b.title));
 // A frame whose front door is `actions` (runbook) lists each action under the
 // situation that calls for it, in the author's order, as its home page does.
 const leadsWithActions = frameFrontDoor(config.frame?.slug) === "actions";
 const actions = leadsWithActions
 	? actionsByTrigger(
-			resolveLocalizedContent(
-				buildLocalizedContentIndex(modules, { defaultLocale: "en" }),
-				{ locale },
-			).entries,
-			resolveLocalizedContent(
-				buildLocalizedContentIndex(bookEntryPoints.contentModules.mechanisms, {
-					defaultLocale: "en",
-				}),
-				{ locale },
-			).entries,
+			toolEntries,
+			contentEntries(bookEntryPoints.contentModules.mechanisms),
 			(config.mechanisms ?? []).map((mechanism) => mechanism.slug),
 		)
 	: [];
-const localizedLede = buildTranslationLede(
+const lede =
 	actions.length > 0
 		? "Actions you can take in ten minutes or less, each under the situation that calls for it."
-		: "Actions you can take in ten minutes or less.",
-	completeness,
-);
+		: "Actions you can take in ten minutes or less.";
 ---
 <BaseLayout title={bookPageTitle("Toolkit", bookConfig.title)}>
   {actions.length > 0 ? (
@@ -72,14 +54,14 @@ const localizedLede = buildTranslationLede(
       <a class="back-link" href={readRoutes.root}>← Reading hub</a>
       <div class="section-header">
         <h1>Toolkit</h1>
-        <p class="lede">{localizedLede}</p>
+        <p class="lede">{lede}</p>
       </div>
       <ActionsByTrigger actions={actions} matcherHref={readRoutes.triage} />
     </Fragment>
   ) : (
     <ContentIndexList
       title="Toolkit"
-      lede={localizedLede}
+      lede={lede}
       items={toolItems}
       filterPlaceholder="Filter by name or mechanism"
       emptyMessage="No toolkit actions yet."

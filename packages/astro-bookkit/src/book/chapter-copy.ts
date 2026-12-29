@@ -33,13 +33,12 @@ export const chapterPositionLabel = (number: number, total: number): string =>
 /**
  * What a draft is. The chapter index says it of its chapters; a draft
  * book's home page and reading hub say it of the book, in the same words.
- * It promises only what the contracts hold a draft to: stable mechanisms.
- * A draft chapter can be an outline, so the note does not call it usable.
+ * It says plainly that the book is unfinished, without authoring jargon.
  */
 export const draftCopy = {
 	book: "This book is a draft.",
-	allChapters: "These chapters are drafts",
-	someChapters: "Some chapters are drafts",
+	allChapters: "These chapters are still in progress",
+	someChapters: "Some chapters are still in progress",
 	meaning:
-		"A draft is still being written. Its mechanisms keep their names and meanings; chapters may be outlines, and wording, examples, and order may change.",
+		"This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.",
 } as const;

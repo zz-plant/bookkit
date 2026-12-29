@@ -104,7 +104,6 @@ This separation means engine upgrades (new export formats, AI features, MCP tool
 - **MCP endpoint** for AI-agent integration (validate, read, list, compile)
 - **Astro integration** (`bookkit()`) for zero-config setup
 - **Search index** generation and query engine
-- **Localization** support with locale routing and completeness tracking
 - **Release notes** with versioning, RSS, and webhook support
 
 ---

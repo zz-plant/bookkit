@@ -6,8 +6,7 @@ import { readItemPath } from "./read-routes";
  * both directions: a chapter lists the mechanisms it uses, so the mechanism
  * page lists the chapter; an action names its mechanism, so the chapters and
  * examples of that mechanism link to it, and it to them. Pages pass the
- * entries `resolveLocalizedContent` gives them, so links follow the reader's
- * locale and its fallbacks.
+ * entries `contentEntries` gives them.
  */
 
 /** A page entry as `resolveLocalizedContent` returns it. */

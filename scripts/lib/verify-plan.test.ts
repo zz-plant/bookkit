@@ -148,6 +148,7 @@ describe("planGates", () => {
 			"biome",
 			"types",
 			"test",
+			"licenses",
 			"separation",
 			"architecture",
 			"todos",

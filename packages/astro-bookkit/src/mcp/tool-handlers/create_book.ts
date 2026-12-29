@@ -1,14 +1,8 @@
 import { runWorkspaceCommand, tailLines } from "../command-runner";
+import { toSlug } from "../slug";
 import type { ToolHandler } from "./types";
 
 /** The slug new:book makes from a name: lowercase words joined by hyphens. */
-const toSlug = (raw: string): string =>
-	raw
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/(^-|-$)/g, "");
-
 export const handleCreateBook: ToolHandler = async ({ options, args }) => {
 	const rawBook = args?.book;
 	const named = typeof rawBook === "string" ? rawBook.trim() : "";

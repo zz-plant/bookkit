@@ -25,7 +25,6 @@ export type ExportEntry = {
 	 */
 	fields?: { before?: string; after?: string };
 	description?: string;
-	locale?: string;
 	/** The content file it was read from (its module key); relative image paths start there. */
 	source?: string;
 	/** Entries read as part of this one, such as a mechanism's toolkit actions. */

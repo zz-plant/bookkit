@@ -72,7 +72,6 @@ const siteUrl = text(field(["site", "url"]));
 const mechanisms = Array.isArray(config.mechanisms) ? config.mechanisms : [];
 
 const parts = buildExportParts(loadRawModules(contentDir), {
-	defaultLocale: text(field(["localization", "defaultLocale"])),
 	mechanismOrder: mechanisms
 		.map((mechanism) => text((mechanism as { slug?: unknown }).slug))
 		.filter((slug): slug is string => Boolean(slug)),

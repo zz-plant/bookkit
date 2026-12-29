@@ -140,6 +140,8 @@ Preview and publish
   export [book] --rubric [--out <file>]     the book's corpus as an eval rubric: one criterion per mechanism,
                                             and your rulings as labelled pairs (default:
                                             apps/<book>/exports/rubric.json)
+  export [book] --film [--out <dir>]        Bloodshot film projects (landscape + vertical) and SRT captions
+                                            for each mechanism and release note (apps/<book>/exports/film)
   publish [book] [--dry-run] [--records]  move a book from draft to published: checks it with release
                                             rules first, then sets status: "published" in book.config.ts;
                                             --records also marks its draft records published
@@ -148,6 +150,8 @@ Preview and publish
                                             none; --dry-run skips the engine's tests (--full runs them);
                                             no book: the current one, or all; --all for every book
                                             (bun run bookkit deploy --help for every option)
+  rollback <book> --list | --to <version>   list a book's Worker deployments or shift traffic back to
+                                            a previous version (instant, atomic static-assets rollback)
 
 Diagnose
   triage "<symptom>" [book] [--semantic]    match an incident to the book's mechanisms, ask the question

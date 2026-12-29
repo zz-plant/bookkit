@@ -140,7 +140,7 @@ describe("exports modules", () => {
 	it("buildExportChapters parses frontmatter and body", () => {
 		const chapters = buildExportChapters({
 			"src/content/book/chapters/01-intro.mdx":
-				"---\ntitle: Intro\nsummary: Start here\nlocale: en\n---\n# Hello",
+				"---\ntitle: Intro\nsummary: Start here\n---\n# Hello",
 		});
 
 		expect(chapters[0]).toEqual({
@@ -148,7 +148,6 @@ describe("exports modules", () => {
 			slug: "01-intro",
 			title: "Intro",
 			description: "Start here",
-			locale: "en",
 			body: "# Hello",
 			source: "src/content/book/chapters/01-intro.mdx",
 		});
@@ -239,7 +238,6 @@ describe("exports modules", () => {
 							title: "Triage ≠ guessing",
 							body: "## Classify → escalate\n\n- Severity ≤ 2 pages the owner 🚀\n\n> Verify ✓ before closing.",
 							description: "Arrows everywhere",
-							locale: "en",
 						},
 					],
 				},

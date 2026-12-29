@@ -42,9 +42,13 @@ export const PROMPT_DEFINITIONS: readonly PromptDefinition[] = [
 	{
 		name: "bookkit.run_tool",
 		description:
-			"Walk through one of the book's ten-minute tools, one step at a time, on a situation of yours.",
+			"Walk through one of the book's toolkit actions, one step at a time, on a situation of yours.",
 		arguments: [
-			{ name: "tool", description: "The tool's slug", required: true },
+			{
+				name: "tool",
+				description: "The toolkit action's slug",
+				required: true,
+			},
 			{
 				name: "situation",
 				description: "What you want to use it on (optional)",
@@ -137,9 +141,14 @@ export const getPrompt = (
 			messages:
 				user(`Below is a mechanism from the book "${book}": its definition, what it is and is not, and its tests. Use it on my situation.
 
-1. Run each of its tests on my situation, one at a time, and say what each shows. Ask me for what a test needs and I have not said.
+1. Run each of its tests on my situation, one at a time, and say what each shows. Ask me for any fact a test needs that I have not given. If I do not supply it, call that test inconclusive rather than guessing.
 2. Check my situation against what it is not. If one of those fits better, say so: the mechanism does not apply.
-3. Only then say whether it applies, and if it does, which part of my situation it explains.
+3. Only then say whether it applies, and if it does, which part of my situation it explains. Say "inconclusive" when a runnable test cannot be decided from what I gave you.
+
+End with three short lines:
+Tests: each test and its result (passes, fails, or inconclusive).
+Boundaries: which "is not" fits, or none.
+Verdict: applies, does not apply, or inconclusive.
 
 Use the mechanism as the book defines it. Do not widen it, rename it, or add facts about my situation I have not given.
 
@@ -155,20 +164,21 @@ ${entry.trim()}
 		const entry = entryOf(options, "toolkit", slug);
 		if (!entry) {
 			return {
-				error: `${book} has no tool "${slug}". Its tools: ${slugsOf(options, "toolkit").join(", ")}.`,
+				error: `${book} has no toolkit action "${slug}". Its toolkit actions: ${slugsOf(options, "toolkit").join(", ")}.`,
 			};
 		}
 		const situation = value("situation");
 		return {
 			description: `${definition.description} (${slug}, from ${book})`,
 			messages:
-				user(`Below is a tool from the book "${book}": a short action with a trigger, steps, and what failure looks like. Walk me through it.
+				user(`Below is a toolkit action from the book "${book}": a short action with a trigger, steps, and what failure looks like. Walk me through it.
 
-Give me one step at a time, as the tool states it, and wait for me to say it is done or what happened before the next. If what I say matches what failure looks like, say so and stop there. Keep it to the tool's time box. Do not add steps of your own.
-${situation ? `\nWhat I want to use it on: ${situation}\n` : "\nFirst ask me what I want to use it on, then check it against the tool's trigger.\n"}
-<tool>
+First check my situation against the action's trigger. If it does not match, say so and stop.${situation ? `\n\nWhat I want to use it on: ${situation}\n` : "\nFirst ask me what I want to use it on, then check it against the action's trigger.\n"}
+If it matches, give me one step at a time, as the action states it, and wait for me to say it is done or what happened before the next. If what I say matches what failure looks like, say so and stop there. Keep within the action's time box. Do not add steps of your own.
+
+<action>
 ${entry.trim()}
-</tool>`),
+</action>`),
 		};
 	}
 	const slug = value("chapter");
@@ -185,8 +195,9 @@ ${entry.trim()}
 
 1. Call bookkit.get_content_contract for the chapter section, and bookkit.list_mechanisms for the book.
 2. Keep its claim, its planned sections in order, and its slug, title, status, and prerequisites. Use the book's mechanisms by their titles and as defined; bind each one you rely on under mechanisms:, and coin none. State no fact this file and the mechanisms do not supply.
-3. Call bookkit.check_content on your draft, and fix every error it reports until it passes.
-4. Show me the draft and the check's result. Call bookkit.write_content with overwrite: true only when I say to.
+3. Write plain Markdown only: ## headings, paragraphs, lists, and **bold**. No HTML, MDX comments, JSX, images, links, or curly braces. Match the book's voice: short declarative sentences and checks a reader can act on. Keep the length close to the chapter's planned scope, around 300 words unless the current chapter is longer. Use only this file, the book's mechanisms, and the bookkit tools; do not search the web.
+4. Call bookkit.check_content on your draft, and fix every error it reports until it passes.
+5. Show me the draft and the check's result. Call bookkit.write_content with overwrite: true only when I say to.
 
 <chapter>
 ${entry.trim()}

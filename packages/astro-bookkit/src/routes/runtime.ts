@@ -10,9 +10,6 @@ import { createBookAppShims, createBookRuntime } from "../book";
 export const bookRuntime = createBookRuntime({
 	bookConfig,
 	modules,
-	releaseNotes: {
-		latestLabel: "Latest",
-	},
 });
 
 export { bookConfig };
@@ -21,21 +18,12 @@ export const {
 	bookEntryPoints,
 	releaseModules,
 	getReleaseNotes,
-	getVersionEntries,
 	getOgImageForPath,
 	chapterExportSlugs,
 	getBookExportBundle,
 	getChapterExportBundle,
 	getBookExportLinks,
 	getChapterExportLinks,
-	analyticsApiHandlers,
-	exportAnalyticsApiHandlers,
-	feedbackApiHandlers,
-	previewAnalyticsApiHandlers,
-	releaseAnalyticsApiHandlers,
-	releaseWebhookApiHandlers,
-	releaseEmailApiHandlers,
-	qaApiHandlers,
 	createMcpApiHandlers,
 	bookPdfExportRoute,
 	bookEpubExportRoute,

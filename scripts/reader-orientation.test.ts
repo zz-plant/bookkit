@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { draftCopy } from "../packages/astro-bookkit/src/book/chapter-copy";
 import { createBookWorkspace, runBun } from "./lib/book-workspace.fixture";
 
 /**
@@ -97,23 +96,26 @@ describe("reader orientation", () => {
 		expect(page("read/chapters/overview")).toContain(">Overview</h1>");
 	});
 
-	it("says a draft book is a draft on its home page and hub, in the chapter index's words", () => {
-		const line = `<strong class="book-draft-note__status">${draftCopy.book}</strong> ${draftCopy.meaning}`;
+	it("says a draft book is a draft on its home page and hub, in plain reader language", () => {
+		const line =
+			'<strong class="book-draft-note__status">This book is a draft.</strong> This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.';
 		expect(page("")).toContain(line);
 		expect(page("read")).toContain(line);
-		expect(page("read/chapters")).toContain(draftCopy.meaning);
+		expect(page("read/chapters")).toContain(
+			"This book is still being written. Some chapters are unfinished, and wording, examples, and order may change.",
+		);
 	});
 
-	it("numbers each chapter in the order the index lists, and calls a chapter too short to count as drafted an outline", () => {
+	it("numbers each chapter in the order the index lists, and calls a chapter too short to count as drafted in progress", () => {
 		const index = page("read/chapters");
 		expect(index.indexOf("Low water")).toBeLessThan(
 			index.indexOf(">Overview<"),
 		);
 		expect(page("read/chapters/low-water")).toMatch(
-			/<div class="eyebrow">Chapter 1 of 2 · 1 min read · draft<\/div>\s*<h1/,
+			/<div class="eyebrow">Chapter 1 of 2 · 1 min read · in progress<\/div>\s*<h1/,
 		);
 		expect(page("read/chapters/overview")).toContain(
-			'<div class="eyebrow">Chapter 2 of 2 · outline</div>',
+			'<div class="eyebrow">Chapter 2 of 2 · in progress</div>',
 		);
 	});
 
@@ -153,7 +155,7 @@ describe("reader orientation", () => {
 
 	it("titles section indexes with the book's short title, as detail pages are", () => {
 		for (const [path, name] of [
-			["read", "Read"],
+			["read", "Reading hub"],
 			["read/chapters", "Chapters"],
 			["read/mechanisms", "Mechanisms"],
 			["read/toolkit", "Toolkit"],

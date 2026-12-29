@@ -254,41 +254,32 @@ describe("createBookMcpEndpoint", () => {
 			result: {
 				tools: Array<{
 					name: string;
-					sideEffectLevel: string;
-					expectedRuntime: string;
-					expectedRuntimeClass: string;
-					idempotencyGuarantee: string;
-					retryGuidance: string;
-					retryPolicyGuidance: string;
-					failureClassTaxonomy: string[];
+					safety: string;
+					runtimeClass: string;
+					idempotent: boolean;
 				}>;
 			};
 		};
 
 		expect(body.result.tools.length).toBeGreaterThan(0);
 		for (const tool of body.result.tools) {
-			expect(tool.sideEffectLevel.length).toBeGreaterThan(0);
-			expect(tool.expectedRuntime.length).toBeGreaterThan(0);
-			expect(tool.expectedRuntimeClass.length).toBeGreaterThan(0);
-			expect(tool.idempotencyGuarantee.length).toBeGreaterThan(0);
-			expect(tool.retryGuidance.length).toBeGreaterThan(0);
-			expect(tool.retryPolicyGuidance.length).toBeGreaterThan(0);
-			expect(tool.failureClassTaxonomy.length).toBeGreaterThan(0);
+			expect(tool.safety.length).toBeGreaterThan(0);
+			expect(tool.runtimeClass.length).toBeGreaterThan(0);
+			expect(typeof tool.idempotent).toBe("boolean");
 		}
 
 		const listBooks = body.result.tools.find(
 			(tool) => tool.name === "bookkit.list_books",
 		);
-		expect(listBooks?.sideEffectLevel).toBe("read-only");
-		expect(listBooks?.expectedRuntimeClass).toBe("short");
-		expect(listBooks?.idempotencyGuarantee).toBe("idempotent-safe-retry");
+		expect(listBooks?.safety).toBe("read_only");
+		expect(listBooks?.runtimeClass).toBe("short");
+		expect(listBooks?.idempotent).toBe(true);
 
 		const createBook = body.result.tools.find(
 			(tool) => tool.name === "bookkit.create_book",
 		);
-		expect(createBook?.sideEffectLevel).toBe("local-write");
-		expect(createBook?.idempotencyGuarantee).toBe("non-idempotent");
-		expect(createBook?.failureClassTaxonomy).toContain("filesystem");
+		expect(createBook?.safety).toBe("requires_guard");
+		expect(createBook?.idempotent).toBe(false);
 	});
 
 	it("supports resources/list pagination and filtering", async () => {
@@ -502,9 +493,9 @@ describe("createBookMcpEndpoint", () => {
 			tools: string[];
 			toolMetadata: Array<{
 				name: string;
-				expectedRuntimeClass: string;
-				retryPolicyGuidance: string;
-				failureClassTaxonomy: string[];
+				safety: string;
+				runtimeClass: string;
+				idempotent: boolean;
 			}>;
 			resourceKinds: string[];
 			resourceSections: string[];
@@ -529,9 +520,9 @@ describe("createBookMcpEndpoint", () => {
 		const createBookMetadata = body.toolMetadata.find(
 			(tool) => tool.name === "bookkit.create_book",
 		);
-		expect(createBookMetadata?.expectedRuntimeClass).toBe("moderate");
-		expect(createBookMetadata?.retryPolicyGuidance).toContain("Retry");
-		expect(createBookMetadata?.failureClassTaxonomy).toContain("filesystem");
+		expect(createBookMetadata?.runtimeClass).toBe("moderate");
+		expect(createBookMetadata?.safety).toBe("requires_guard");
+		expect(createBookMetadata?.idempotent).toBe(false);
 		expect(body.agentProfile.resources.supportsListPagination).toBe(true);
 		expect(body.agentProfile.resources.supportsSectionIndex).toBe(true);
 		expect(body.agentProfile.resources.supportsChunking).toBe(true);

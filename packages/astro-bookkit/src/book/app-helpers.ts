@@ -6,11 +6,7 @@ import {
 	createBookEntryPoints,
 } from "./entrypoints";
 import { createBookExportHelpersFromConfig } from "./exports";
-import {
-	type BookVersionEntryOptions,
-	createBookVersionEntriesFromReleaseModules,
-	createReleaseNotesFromModules,
-} from "./releases";
+import { createReleaseNotesFromModules } from "./releases";
 
 export type BookEntrypointModules = {
 	contentModules: BookContentModules;
@@ -30,19 +26,13 @@ export const createBookEntryPointsFromModules = (
 
 export const createReleaseNoteHelpers = (
 	releaseModules: Record<string, ReleaseModule>,
-	options: BookVersionEntryOptions = {},
 ): {
 	releaseModules: Record<string, ReleaseModule>;
 	getReleaseNotes: () => ReleaseNote[];
-	getVersionEntries: () => ReturnType<
-		typeof createBookVersionEntriesFromReleaseModules
-	>;
 } => {
 	return {
 		releaseModules,
 		getReleaseNotes: () => createReleaseNotesFromModules(releaseModules),
-		getVersionEntries: () =>
-			createBookVersionEntriesFromReleaseModules(releaseModules, options),
 	};
 };
 

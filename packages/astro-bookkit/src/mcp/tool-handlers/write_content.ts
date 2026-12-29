@@ -11,6 +11,7 @@ import {
 	type ContentSection,
 	SECTION_DIRECTORIES,
 } from "../../validators/content-check";
+import { toSlug } from "../slug";
 import { bookArg, toSection } from "./book-arg";
 import { handleCheckContent } from "./check_content";
 import type { ToolHandler } from "./types";
@@ -21,13 +22,6 @@ import type { ToolHandler } from "./types";
  * (a chapter after the last one, an example under its mechanism), and an
  * existing file is replaced only with `overwrite: true`.
  */
-
-const toSlug = (raw: string): string =>
-	raw
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/(^-|-$)/g, "");
 
 const contentFiles = (dir: string): string[] =>
 	existsSync(dir)

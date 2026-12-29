@@ -21,7 +21,7 @@ inputs:
   bun-version:
     description: "Bun version to install."
     required: false
-    default: "1.4.3"
+    default: "1.4.5"
 
 outputs:
   ok:
@@ -44,7 +44,7 @@ runs:
 
     - name: Install Bookkit CLI dependencies
       shell: bash
-      run: bun install --frozen-lockfile --ignore-scripts
+      run: bun install --frozen-lockfile --ignore-scripts --minimum-release-age=604800
       working-directory: ${{ github.action_path }}
 
     - name: Run Bookkit check

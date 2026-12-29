@@ -119,7 +119,6 @@ export const createBookExportHelpers = ({
 	render = {},
 }: BookExportHelperOptions) => {
 	const parts = buildExportParts(modules, {
-		defaultLocale: book.language,
 		mechanismOrder: book.mechanismOrder,
 	});
 	const chapters = parts

@@ -29,6 +29,15 @@
 	color: var(--color-ink);
 }
 
+.home-proof {
+	margin: var(--space-3) 0 0;
+	max-width: 68ch;
+	font-family: var(--font-apparatus);
+	font-size: var(--text-apparatus);
+	line-height: var(--leading-body);
+	color: var(--color-muted);
+}
+
 /*
  * Under a home page's or hub's opening: where a returning reader left off,
  * and whether the book is a draft. One line each.

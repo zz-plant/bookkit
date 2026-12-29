@@ -2,14 +2,8 @@
 import BookLayout from "../layouts/BookLayout.astro";
 import { createBookLayoutState } from "../book";
 import { frameFrontDoor } from "../frames/defaults";
-import {
-	bookConfig,
-	bookEntryPoints,
-	getVersionEntries,
-	getOgImageForPath,
-} from "./runtime";
+import { bookConfig, getOgImageForPath, getReleaseNotes } from "./runtime";
 
-const versionEntries = getVersionEntries();
 const pathname = Astro.url.pathname;
 const resolvedOgImage = Astro.props.ogImage ?? getOgImageForPath(pathname);
 const layoutState = createBookLayoutState({
@@ -22,31 +16,16 @@ const layoutState = createBookLayoutState({
 		url: Astro.url,
 	},
 	bookConfig,
-	versionEntries,
-	localizedContentModules: bookEntryPoints.localizedContentModules,
-	versionPrefix: "v",
+	resolvedVersion: getReleaseNotes()[0]?.version ?? bookConfig.status,
 });
-const {
-	seoProps,
-	hasServerRuntime,
-	resolvedVersion,
-	bookTitle,
-	bookKey,
-	aiQaEnabled,
-	aiQaProvider,
-	aiQaProviders,
-	renderState,
-} = layoutState;
+const { seoProps, resolvedVersion, bookTitle, bookKey, renderState } =
+	layoutState;
 ---
 <BookLayout
   bookTitle={bookTitle}
   bookVersion={resolvedVersion}
   bookKey={bookKey}
   searchLeadsWith={frameFrontDoor(bookConfig.frame?.slug) === "actions" ? "toolkit" : undefined}
-  hasServerRuntime={hasServerRuntime}
-  aiQaEnabled={aiQaEnabled}
-  aiQaProvider={aiQaProvider}
-  aiQaProviders={aiQaProviders}
   renderState={renderState}
   bookDescription={bookConfig.site?.defaultMeta?.description}
   {...seoProps}

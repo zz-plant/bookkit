@@ -1,29 +1,24 @@
 /// <reference types="astro/client" />
 /// <reference path="./virtual-book.d.ts" />
 
-// What the engine's middleware puts on `Astro.locals`. Book apps load this
-// through `"types": ["@bookkit/astro-bookkit/env"]` in their tsconfig.
-
-import type { PreviewAccessState } from "./preview/access";
+// What the engine puts on `Astro.locals` and `import.meta.env`. Book apps
+// load this through `"types": ["@bookkit/astro-bookkit/env"]` in their tsconfig.
 
 declare global {
 	namespace App {
 		interface Locals {
+			/** Set by middleware when a request is rewritten to another path. */
 			originalUrl?: string;
-			bookVersion?: string;
-			locale?: string;
-			localePath?: string;
-			preview?: PreviewAccessState;
 		}
 	}
 
 	interface ImportMetaEnv {
 		readonly SITE_URL?: string;
-		/** `site.runtime === "server"`, set by the bookkit() integration. */
-		readonly BOOKKIT_SERVER_RUNTIME?: boolean;
 		/** The book's folder (Astro's root), set by the bookkit() integration. */
 		readonly BOOKKIT_ROOT?: string;
 		/** Astro's public folder, set by the bookkit() integration. */
 		readonly BOOKKIT_PUBLIC_DIR?: string;
 	}
 }
+
+export {};

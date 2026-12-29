@@ -33,7 +33,7 @@ const toolCallTransport = (isPrerendered: boolean): ToolCallTransport =>
 			}
 		: {
 				served: true,
-				note: `POST JSON-RPC 2.0 requests (one object or an array) to this URL with Content-Type: application/json. Outside bookkit dev, tools/call needs Authorization: Bearer <token>, where the token is ${AUTHOR_TOKEN_ENV} in the server's environment; resources and tools/list need none. The same tools run over stdio with bun run mcp.`,
+				note: `POST JSON-RPC 2.0 requests (one object or an array) to this URL with Content-Type: application/json under bookkit dev. A static build serves only this manifest. The same tools run over stdio with bun run mcp.`,
 			};
 
 /** Large enough for check_content on a long chapter. */

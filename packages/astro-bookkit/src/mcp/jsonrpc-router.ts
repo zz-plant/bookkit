@@ -44,8 +44,8 @@ const withAnnotations = (tool: ToolDefinitionMetadata) => ({
 	...tool,
 	annotations: {
 		title: tool.name.replace(/^bookkit\./, "").replace(/_/g, " "),
-		readOnlyHint: tool.sideEffectLevel !== "local-write",
-		destructiveHint: tool.name === "bookkit.write_content",
+		readOnlyHint: tool.safety === "read_only",
+		destructiveHint: tool.destructive === true,
 		idempotentHint: tool.idempotent,
 		openWorldHint: false,
 	},

@@ -1,11 +1,10 @@
 import { jsonResponse } from "./http";
 
 /**
- * Endpoints meant for the author and their CI rather than for readers: sending
- * a release's webhooks and email, reading what readers sent (analytics,
- * feedback, preview visits), and MCP tool calls, which run commands. With
- * `site.runtime: "server"` they are on the public internet, so each answers
+ * Guards MCP tool calls, which run commands: on a deployed server they answer
  * only a request that carries this token as `Authorization: Bearer <token>`.
+ * Under `bookkit dev` tool calls are open because the server listens on this
+ * machine only.
  */
 export const AUTHOR_TOKEN_ENV = "BOOKKIT_AUTHOR_TOKEN";
 
@@ -20,7 +19,7 @@ export const NOT_CONFIGURED_ERROR =
 export const MIN_AUTHOR_TOKEN_LENGTH = 32;
 
 export type AuthorTokenOptions = {
-	/** Names the endpoint in the server log, e.g. "POST /api/release-email.json". */
+	/** Names the endpoint in the server log, e.g. "POST /api/mcp.json tools/call". */
 	route: string;
 	/**
 	 * Let requests through under `astro dev` (`bookkit dev`), where the server

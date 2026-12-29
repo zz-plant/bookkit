@@ -4,6 +4,7 @@ import {
 	mechanismContract,
 } from "./draft-brief";
 import { jsonInReply } from "./model-command";
+import { BLIND_SESSION } from "./prompt-rules";
 
 /**
  * `bookkit review`: a written chapter read by judge models against the rules
@@ -37,7 +38,7 @@ export const reviewPrompt = (input: DraftBriefInput): string =>
 	`<!-- Written by bun run bookkit review. Give one reviewer this whole prompt, in a session that sees nothing else. -->
 You are a blind reviewer. Everything you need is in this message.
 
-Do not open, list, or search any file or directory, do not run commands, do not search the web, and do not look at any repository. Review only from this message.
+${BLIND_SESSION} Review only from this message.
 
 Below is one chapter of a nonfiction book, as its author means to publish it, and the contract of each mechanism (a named idea the book defines) the chapter binds. Say what the author should change before putting their name to it, and nothing else. Do not praise, summarise, or rewrite the chapter.
 

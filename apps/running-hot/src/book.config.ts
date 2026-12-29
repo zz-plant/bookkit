@@ -13,28 +13,6 @@ export const bookConfig = {
 				"Institutions often buy their stability by pushing volatility onto people. Where that heat lands, who absorbs it, and how to cool it down.",
 		},
 	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
-	},
 	objectives: {
 		readerStart:
 			"Someone overheated by obligation, and blamed for adapting to systems that offload harm.",
@@ -116,7 +94,7 @@ export const bookConfig = {
 	home: {
 		kicker: "Field guide",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description: "Find where the heat is landing and who is absorbing it.",
 		},
 	},
@@ -137,7 +115,7 @@ export const bookConfig = {
 				funnelStep: "quickstart_chapter_first",
 			},
 			{
-				title: "Find the pattern",
+				title: "Find the mechanism",
 				description:
 					"Already feeling the heat? Start with the mechanism that matches.",
 				href: "/read/mechanisms",
@@ -146,7 +124,7 @@ export const bookConfig = {
 		],
 	},
 	mechanismsIndex: {
-		lede: "Patterns that push institutional heat onto people, and how to recognize each one.",
+		lede: "Mechanisms that push institutional heat onto people, and how to recognize each one.",
 	},
 	// Linked from the home page under "Other books".
 	relatedBooks: [

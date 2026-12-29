@@ -4,12 +4,122 @@ Dated, documented behavior changes to the Bookkit engine, schemas, validators, a
 Per-book editorial history lives in each app's `src/content/book/releases/`.
 This file holds the current month, newest first. Earlier months are in `docs/changelog/`, one file each; when a month ends, its entries move there.
 
-## 2026-12-24 — Bun 1.4.5, for a certificate fix
+## 2026-12-28 — Bun 1.4.5, for a certificate fix
 
 Maintenance mode allows security updates (`AGENTS.md`).
 
-- **Bun is pinned at 1.4.5** in `packageManager`, `engines`, `mise.toml`, the README badge, and `create-bookkit`. Bun before 1.4.4 can accept certificates it should reject (GHSA-26q8-h657-pf84), so someone on the network could change what it downloads. The lockfile is unchanged.
+- **Bun is pinned at 1.4.5** in `packageManager`, `engines`, `mise.toml`, `action.yml`, the devcontainer, the README, and `create-bookkit`. Bun before 1.4.4 can accept certificates it should reject (GHSA-26q8-h657-pf84), so someone on the network could change what it downloads. The lockfile is unchanged.
 - **Migration:** install Bun 1.4.5 (`mise install`).
+
+## 2026-12-26 — Developer setup and editor defaults
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **`bun run setup`:** falls back to the `bun` on `PATH` with a clear message when `mise` is absent, then prints the next step (`bun run bookkit`) and the optional browser install (`bun run setup:browser`).
+- **`bun run setup:browser`:** installs Playwright's Chromium once for `check:a11y` and `test:browser`; README and CONTRIBUTING point to it.
+- **Devcontainer:** runs `bun run prepare` after install so the pre-commit hook is active.
+- **`.editorconfig`:** matches Biome's tab/UTF-8/LF defaults for editors outside the devcontainer.
+- **Migration:** none.
+
+## 2026-12-26 — Factor out MCP metadata, CLI help checks, slug helpers, and film scaffolding
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **MCP tool metadata:** dropped duplicated fields (`expectedRuntime`, `sideEffectLevel`, `idempotencyGuarantee`, `retryGuidance`, `retryPolicyGuidance`, `failureClassTaxonomy`) and the contradictory `idempotent`/guarantee pairing. Each tool now declares `safety`, `runtimeClass`, `idempotent`, and optional `destructive`; annotations derive from those. Conformance fixture and tests trimmed.
+- **CLI help:** added a coverage test that every registered command appears in `bookkit help`.
+- **Slug helpers:** one shared `slugify` for scripts and create-bookkit, and one MCP `toSlug`; removed duplicate local copies.
+- **Film export:** factored shared media and clip scaffolding (`frameMedia`, `frameClips`, `titleClip`) out of the mechanism, toolkit-action, and release builders.
+- **Prompt rules:** shared blind-session and no-outside-session text across the draft, review, judge, corpus-judge, and define prompts.
+- **Tests:** removed the redundant metadata loop and the tautological conformance assertion; the draft-note test now asserts literal reader copy.
+- **Migration:** none.
+
+## 2026-12-26 — Positioning narrative in README and PRODUCT
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **README:** added “Why Bookkit exists” — what it is, where it fits among authoring, docs, AI, and publishing tools, the problem it solves, why the world is worse off without it, and why it is hard to build something better.
+- **PRODUCT:** linked the narrative from positioning and recorded the ecosystem fit and moat.
+- **Migration:** none.
+
+## 2026-12-26 — Vocabulary consistency and prompt hardening
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Reader vocabulary:** `/read` is titled “Reading hub” everywhere; “toolkit action” replaces “ten-minute action”/“tool” in home counts, MCP prompts, release notes, and docs; “mechanism” replaces “pattern” in home/hub/index copy; draft chapters uniformly say “in progress”; Running Hot says “examples” instead of “case files”; triage says “No matching action yet.”
+- **MCP prompts:** `run_tool` checks the trigger before starting even when a situation is supplied; `apply_mechanism` asks for missing facts, allows an inconclusive verdict, and names its output lines; `draft_chapter` requires plain Markdown, the book’s voice, and no web search.
+- **`definePrompt`:** a duplicate mechanism now returns `{"duplicateOf":"<slug>","reason":"..."}`; `define` refuses to write it instead of putting “this is X under another name” into the definition.
+- **Migration:** none.
+
+## 2026-12-26 — Reader-facing copy cleanup
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **Authoring jargon removed from reader pages:** On-Call’s bounded-escalation mechanism no longer mentions `frontmatter`; the drills chapter says “toolkit action” and names controls without referencing the CLI compliance matrix; draft notes no longer talk about stable mechanism contracts; stub chapters say “in progress” instead of “outline.”
+- **Release notes rewritten for readers:** removed “frame”/“control mechanisms” and editorial progress language from On-Call, Bad People, Match Day to July 1, Crumple Zone, and Running Hot release notes.
+- **Match Day to July 1 example:** the Ohio defaults caveat is phrased as a national-assumption qualification, not “placeholders.”
+- **Migration:** none.
+
+## 2026-12-26 — Sunset author studio, author tools, and the version archive
+
+The owner overrode maintenance mode for this cleanup (`AGENTS.md`).
+
+- **Removed `/new-book` and `/read/tools`:** the static author studio and the author-tools link page duplicated `bookkit new` / `create-bookkit`; removed their components, routes, exports, menu links, keyboard shortcuts (`g a`, `g b`), and the read-hub "For authors" card.
+- **Removed `/versions`:** with `/v/<version>/` routes gone, the archive only linked back to release notes. Removed the page, `VersionArchivePage`, version-entry helpers, and archive display state; release notes now derive the book version from the latest release.
+- **Migration:** none for readers; book content and config are unchanged.
+
+## 2026-12-26 — 2026 standards: license boundary, MCP conformance fixture, rollback, devcontainer
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Supply chain:** CI/deploy/action installs now use `--ignore-scripts --minimum-release-age=604800`; new `bun run check:licenses` enforces the permissive/weak-copyleft boundary (rejects AGPL/GPL/unknown) and runs in `verify --all` and when `bun.lock`/package config changes. Status recorded in `docs/security/2026-standards.md`.
+- **Agent boundaries:** `docs/guide/ai.md` documents MCP permission scopes and data boundaries; `packages/astro-bookkit/src/mcp/fixtures/conformance.json` plus `conformance.test.ts` pin every tool's safety class, side effects, and idempotency.
+- **Rollback:** new `bun run bookkit rollback <book> --list` / `--to <version-id>` and the [deploy rollback and stale-cache drill](./docs/runbooks/deploy-rollback.md).
+- **Ergonomics:** `.devcontainer/devcontainer.json` gives a one-command pinned Bun toolchain.
+- **Migration:** none.
+
+## 2026-12-26 — Home page proof line and counts on runbook books
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Home page proof line:** `home.proof` in `book.config.ts` adds one quiet sentence under the home lede, alongside the latest release version and date, mechanism count, and ten-minute action count in the apparatus voice. On-Call sets "Every action has an owner, a drill, and an escalation."
+- **Runbook home counts:** the "What's inside" stats line now shows on runbook home pages too, instead of being hidden when the page leads with actions.
+- **README:** names what the repository carries today — five example books compiled to sites/PDFs/EPUBs, and deterministic Bloodshot film projects from the same records.
+- **Migration:** none.
+
+## 2026-12-26 — Film export restyled in Bookkit's reader typography
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Editorial look:** film projects now use Bookkit's one paper / one ink / one rubric palette (`#f7f4ed`, `#1d1b17`, `#a3301c`), Newsreader for the book voice and Fragment Mono for apparatus labels, hairline rules, and no gradients or cards. The accent rule draws in; blocks position from actual line counts.
+- **Bundled fonts:** `export --film` copies `Newsreader-Regular`, `Newsreader-Medium`, `Newsreader-Italic`, and `FragmentMono-Regular` plus their SIL OFL licenses into `fonts/`, so projects render on any Bloodshot platform.
+- **Unsupported glyphs:** film text maps `→` to `›` and `✓` to `yes` for Newsreader's coverage.
+- **Migration:** none.
+
+## 2026-12-26 — Film export improvements: toolkit actions, adaptive layout, render script
+
+The owner overrode maintenance mode for this work (`AGENTS.md`).
+
+- **Toolkit action films:** `export --film` now writes `tools/<slug>.json` and `.vertical.json` (10s: name, timebox, mechanism, trigger, numbered steps) plus captions, listed in `manifest.json` under `tools`.
+- **Adaptive layouts:** mechanism and tool blocks position from their actual line counts, compact long bullet/step lists, and animate the accent rule in. All 160 generated projects across the five books pass `project validate --preflight` and `project measure` with zero text overflow.
+- **`render.sh`:** the export folder includes an executable script that validates, measures, and renders every project into `renders/` from a Bloodshot checkout (`BLOODSHOT` overrides the script path).
+- **Migration:** none.
+
+## 2026-12-26 — `bookkit export --film`: Bloodshot projects from Bookkit records
+
+The owner overrode maintenance mode for this feature (`AGENTS.md`).
+
+- **`bookkit export [book] --film [--out <dir>]`** writes deterministic Bloodshot JSON projects to `apps/<book>/exports/film/` (or `--out`): a 10-second landscape and vertical mechanism explainer per mechanism, an 8-second landscape and vertical release clip per release note, SRT captions timed to each film's markers, a content-hashed `manifest.json`, and a `README.md` with the Bloodshot validate/measure/render/QA commands.
+- The generator lives in `scripts/lib/film-export.ts`; it uses `loadBookExportData` and the book's release notes, so no Bloodshot install is needed to export. Bloodshot's `project` commands run from a Bloodshot checkout.
+- **Migration:** none.
+
+## 2026-12-26 — Static only: translations, versioned routes, and server-runtime surfaces removed
+
+The owner overrode maintenance mode for these removals (`AGENTS.md`).
+
+- **Translations removed:** `localization` in `book.config.ts`, `locale:` frontmatter, locale routing, translation notices, `LanguageSwitcher`, and the localized content index are gone. Content pages, search, sitemap, exports, and validators read one record per slug in file order. `contentEntries()` in `utils/content-index.ts` replaces the localized index helpers.
+- **Versioned routes removed:** `/v/<version>/` middleware and route rewriting are gone. Release notes and the `/versions` archive remain, and older versions still link to their entry in the release notes.
+- **Server-runtime surfaces removed:** `site.runtime`, `previewAccess`, `features.aiQa`, the reader Ask panel and its in-browser model runtime (`embeddings/`, `rerank/`), reader analytics, feedback, preview tokens, release webhooks/email, and the `/api/*` handlers other than the MCP manifest are gone. The MCP endpoint still answers tool calls under `bookkit dev` and over stdio. `astro.config.mjs` books now call `bookkit()` with no runtime option.
+- **Migration:** remove `site.runtime`, `localization`, `previewAccess`, and `features` from `book.config.ts`; delete translated files (`*.es.mdx` etc.); replace `bookkit({ runtime: ... })` with `bookkit()`; remove `@bookkit/astro-bookkit/localization`, `/preview`, and `/analytics` imports. New books from the starter need no change.
 
 ## 2026-11-26 — Faster builds: icons and link previews no longer scan system fonts
 

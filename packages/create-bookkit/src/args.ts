@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-const slugify = (text: string): string =>
+export const slugify = (text: string): string =>
 	text
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")

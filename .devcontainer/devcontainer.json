@@ -1,0 +1,14 @@
+{
+	"name": "Bookkit",
+	"image": "oven/bun:1.4.5",
+	"features": {
+		"ghcr.io/devcontainers/features/git:1": {}
+	},
+	"postCreateCommand": "bun install --frozen-lockfile --ignore-scripts && bun run prepare",
+	"forwardPorts": [4321],
+	"customizations": {
+		"vscode": {
+			"extensions": ["biomejs.biome"]
+		}
+	}
+}

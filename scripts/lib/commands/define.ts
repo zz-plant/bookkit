@@ -128,6 +128,12 @@ export async function define(rest: string[]): Promise<number> {
 			);
 			return 1;
 		}
+		if ("duplicateOf" in fields) {
+			console.log(
+				`  Not written: the writer says this is \`${fields.duplicateOf}\` under another name${fields.reason ? `: ${fields.reason}` : "."} Merge them (bun run bookkit merge) or sharpen the boundary yourself; a definition was not proposed.`,
+			);
+			return 1;
+		}
 		filled = fillMechanism(source, fields).source;
 		writeFileSync(proposedPath, filled);
 		writeFileSync(basePath, source);

@@ -4,7 +4,6 @@ import {
 	inspectEpub,
 	inspectPdf,
 } from "../../packages/astro-bookkit/src/exports/inspect";
-import { AUTHOR_ONLY_PATHS } from "../../packages/astro-bookkit/src/seo/book";
 import { decodeEntities } from "../../packages/astro-bookkit/src/utils/character-references";
 import {
 	attributeRefusal,
@@ -46,8 +45,6 @@ export type InspectBuildOptions = {
 	 * book's status is unknown and indexing is not checked.
 	 */
 	published?: boolean;
-	/** previewAccess is on although the site has no server runtime to check tokens. */
-	previewAccessOnStaticSite?: boolean;
 	/** The book is past draft, so it must have built at least one chapter page. */
 	requireChapters?: boolean;
 	/** `false` when book.config.ts turns the PDF off (`exports.pdf: false`), so no book.pdf is expected. */
@@ -321,7 +318,6 @@ export const inspectBuildOutput = async ({
 	book,
 	distDir,
 	published,
-	previewAccessOnStaticSite = false,
 	requireChapters = false,
 	pdf = true,
 }: InspectBuildOptions): Promise<BuildInspection> => {
@@ -354,12 +350,6 @@ export const inspectBuildOutput = async ({
 	const files = walk(distDir);
 	const pageCount = files.filter((file) => file.endsWith(".html")).length;
 
-	if (previewAccessOnStaticSite) {
-		error(
-			'previewAccess is enabled in book.config.ts, but this is a static build: nothing checks preview tokens, so every page here is public. Set previewAccess.enabled to false (a book whose status is draft or in-review is already kept out of search), or serve the book with an adapter that enforces tokens and set site.runtime to "server".',
-		);
-	}
-
 	if (requireChapters) {
 		const chapterPages = files.filter((file) =>
 			/^read\/chapters\/[^/]+(?:\/index)?\.html$/.test(
@@ -378,7 +368,7 @@ export const inspectBuildOutput = async ({
 		if (!SCANNED_EXTENSIONS.has(extname(file))) continue;
 		if (readHead(file, SCAN_BYTES).includes(LOCKOUT_MARKER)) {
 			error(
-				"Rendered as a preview lockout page, so every visitor would be locked out. Disable previewAccess in book.config.ts or fix its tokens.",
+				"Rendered as a lockout page instead of the book's content.",
 				relative(distDir, file),
 			);
 		}
@@ -597,22 +587,6 @@ export const inspectBuildOutput = async ({
 		warning(
 			`Link previews use SVG (${[...vectorImages].slice(0, 3).join(", ")}), which social sites do not render. Drop the page's ogImage to use the generated PNG.`,
 		);
-	}
-
-	// Author tools are reachable but must stay out of search.
-	for (const path of AUTHOR_ONLY_PATHS) {
-		const page = pageFileFor(distDir, path);
-		if (!page) continue;
-		if (
-			!/<meta name="robots" content="[^"]*noindex/.test(
-				readFileSync(page, "utf8"),
-			)
-		) {
-			error(
-				`Author-only page ${path} is indexable. Pass robots="noindex, nofollow" to its layout.`,
-				relative(distDir, page),
-			);
-		}
 	}
 
 	// A page's content holds only the HTML content may (html-allowlist.ts),

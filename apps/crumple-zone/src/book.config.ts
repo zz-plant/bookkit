@@ -10,36 +10,14 @@ export const bookConfig = {
 		indexable: false,
 		defaultMeta: {
 			description:
-				"When systems fail, people absorb the impact. This book names the patterns that make that happen and what to build instead.",
+				"When systems fail, people absorb the impact. This book names the mechanisms that make that happen and what to build instead.",
 		},
-	},
-	localization: {
-		defaultLocale: "en",
-		includeDefaultPrefix: false,
-		label: "Language",
-		locales: [
-			{
-				code: "en",
-				label: "English",
-				isDefault: true,
-				completeness: 1,
-			},
-		],
-	},
-	previewAccess: {
-		enabled: false,
-		paramName: "preview",
-		protectedPaths: ["/"],
-		tokens: [],
-	},
-	features: {
-		aiQa: true,
 	},
 	objectives: {
 		readerStart:
 			"Someone who keeps absorbing the cost of failures they did not cause, and is told the problem is personal.",
 		readerEnd:
-			"Can name the pattern that moved the cost onto them, say who owns the failure, and take a small, reversible action.",
+			"Can name the mechanism that moved the cost onto them, say who owns the failure, and take a small, reversible action.",
 		transformation:
 			"From absorbing the impact to naming the design that routes it, with a concrete first step.",
 	},
@@ -198,9 +176,9 @@ export const bookConfig = {
 	home: {
 		kicker: "Field guide",
 		mechanismsCard: {
-			title: "Find the pattern",
+			title: "Find the mechanism",
 			description:
-				"Match what you’re seeing to a named pattern and what to do about it.",
+				"Match what you’re seeing to a named mechanism and what to do about it.",
 		},
 	},
 	readHub: {
@@ -208,7 +186,7 @@ export const bookConfig = {
 		quickStartCards: [],
 	},
 	mechanismsIndex: {
-		lede: "Patterns that push the cost of system failures onto people.",
+		lede: "Mechanisms that push the cost of system failures onto people.",
 	},
 	// Linked from the home page under "Other books".
 	relatedBooks: [

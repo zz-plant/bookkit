@@ -3,11 +3,11 @@ import type { BrowserContext, Page } from "playwright";
 import { builtBookTests, type CaseBrowser } from "./lib/browser.fixture";
 
 /**
- * What a reader's browser does with text the book did not write: feedback
- * readers sent, an address that leads nowhere, and what localStorage holds.
- * Each shows as text, and nothing in it runs: no script error, no dialog,
- * and no element carrying an event handler. Against a static build of
- * on-call; run with `bun run test:browser`.
+ * What a reader's browser does with text the book did not write: an address
+ * that leads nowhere and what localStorage holds. Each shows as text, and
+ * nothing in it runs: no script error, no dialog, and no element carrying an
+ * event handler. Against a static build of on-call; run with
+ * `bun run test:browser`.
  */
 
 const book = builtBookTests("on-call");
@@ -52,84 +52,6 @@ const goto = (page: Page, path: string) =>
 	page.goto(`${book.origin()}${path}`, { waitUntil: "networkidle" });
 
 const nothingRan = { errors: [], dialogs: [], handlers: 0 };
-
-describe("the feedback dashboard", () => {
-	const rows = (page: Page) =>
-		page.locator("[data-feedback-rows] tr").evaluateAll((trs) =>
-			trs.map((tr) =>
-				Array.from(tr.children, (cell) => ({
-					text: cell.textContent,
-					elements: cell.children.length,
-				})),
-			),
-		);
-
-	it("shows the slugs and emoji a server sends as text", async (browser) => {
-		const { context, page, ran } = await open(browser);
-		const timestamp = Date.now() - 60_000;
-		// What the endpoint stored before it checked slugs and emoji.
-		await page.route(
-			(url) => url.pathname === "/api/feedback.json",
-			(route) =>
-				route.fulfill({
-					json: {
-						ok: true,
-						events: [
-							{ eventType: "impression", timestamp, slug: xss(1) },
-							{
-								eventType: "feedback",
-								timestamp,
-								slug: xss(1),
-								title: xss(2),
-								responseType: "emoji",
-								emoji: xss(3),
-								comment: "<script>alert(4)</script>",
-							},
-						],
-					},
-				}),
-		);
-		await goto(page, "/read/analytics");
-		await page.waitForSelector("[data-feedback-rows] tr");
-		expect(await rows(page)).toEqual([
-			[
-				{ text: xss(1), elements: 0 },
-				{ text: "1", elements: 0 },
-				{ text: "1", elements: 0 },
-				{ text: "0%", elements: 0 },
-				{ text: `${xss(3)} 1`, elements: 0 },
-			],
-		]);
-		expect(
-			await page.locator("[data-feedback-comment-list] li").textContent(),
-		).toContain("<script>alert(4)</script>");
-		expect(await ran()).toEqual(nothingRan);
-		await context.close();
-	});
-
-	it("shows this browser's own stored events as text, skipping any with no slug", async (browser) => {
-		const { context, page, ran } = await open(browser);
-		const timestamp = Date.now() - 60_000;
-		await context.addInitScript(
-			([events]) => {
-				localStorage.setItem("on-call.feedback.events", events);
-			},
-			[
-				JSON.stringify([
-					{ eventType: "impression", timestamp, slug: 5 },
-					{ eventType: "feedback", timestamp, slug: xss(5) },
-				]),
-			],
-		);
-		await goto(page, "/read/analytics");
-		await page.waitForSelector("[data-feedback-rows] tr");
-		expect((await rows(page)).map((cells) => cells[0])).toEqual([
-			{ text: xss(5), elements: 0 },
-		]);
-		expect(await ran()).toEqual(nothingRan);
-		await context.close();
-	});
-});
 
 describe("a page that is not there", () => {
 	it("offers to search for the words of its address, as text", async (browser) => {

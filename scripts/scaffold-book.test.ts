@@ -100,8 +100,6 @@ describe("new:book", () => {
 			"readHub",
 			"mechanismsIndex",
 			"relatedBooks",
-			"localization",
-			"previewAccess",
 		]) {
 			expect(config).toContain(`// - ${field}: `);
 			expect(config).not.toMatch(new RegExp(`^\\t${field}: `, "m"));

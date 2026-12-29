@@ -26,17 +26,9 @@ const fileSlug = (path: string) =>
 		.pop()
 		?.replace(/\.mdx?$/, "") ?? "";
 
-const normalizeLocale = (value?: string) =>
-	value?.trim().toLowerCase() || undefined;
-
-/**
- * One section's records in file order, one per slug. Translations (a
- * `locale` other than the book's default) are left out: an export is the
- * book in its default language.
- */
+/** One section's records in file order, one per slug. */
 const readRecords = (
 	modules: Record<string, string> | undefined,
-	defaultLocale: string,
 ): ContentRecord[] => {
 	const seen = new Set<string>();
 	const records: ContentRecord[] = [];
@@ -44,8 +36,6 @@ const readRecords = (
 		a.localeCompare(b),
 	)) {
 		const { data, body } = parseSharedFrontmatter(raw);
-		const locale = normalizeLocale(frontmatterText(data, "locale"));
-		if (locale && locale !== defaultLocale) continue;
 		const slug = frontmatterText(data, "slug") || fileSlug(path);
 		if (!slug || seen.has(slug)) continue;
 		seen.add(slug);
@@ -110,9 +100,8 @@ const byTitle = (a: { title: string }, b: { title: string }) =>
 /** Chapters in reading order: an explicit `order`, else file order (as the read UI pages them). */
 export const buildExportChapters = (
 	modules: Record<string, string> | undefined,
-	defaultLocale = "en",
 ): ExportEntry[] =>
-	readRecords(modules, defaultLocale)
+	readRecords(modules)
 		.sort((a, b) => {
 			const orderA = orderOf(a.data);
 			const orderB = orderOf(b.data);
@@ -124,7 +113,6 @@ export const buildExportChapters = (
 			title: text(data, "title") ?? slug,
 			body,
 			description: text(data, "summary") ?? text(data, "description"),
-			locale: text(data, "locale"),
 			source,
 		}));
 
@@ -151,7 +139,6 @@ const mechanismEntry = (
 		body,
 		...fieldsOf(definition ?? "", section("How to recognize it", recognize)),
 		description: definition,
-		locale: text(data, "locale"),
 		source,
 		...(actions.length > 0 ? { children: actions } : {}),
 	};
@@ -227,15 +214,12 @@ const actionEntry = ({
 				),
 			),
 			description: trigger,
-			locale: text(data, "locale"),
 			source,
 		},
 	};
 };
 
 export type ExportReadingOrderOptions = {
-	/** The book's default locale; records in other locales are translations and left out. */
-	defaultLocale?: string;
 	/** Mechanism slugs in the author's order (book.config `mechanisms`); the rest follow by title. */
 	mechanismOrder?: readonly string[];
 };
@@ -250,14 +234,13 @@ export const buildExportParts = (
 	modules: ExportRawModules,
 	options: ExportReadingOrderOptions = {},
 ): ExportPart[] => {
-	const locale = normalizeLocale(options.defaultLocale) ?? "en";
 	const authorOrder = options.mechanismOrder ?? [];
 	const rank = (slug: string) => {
 		const index = authorOrder.indexOf(slug);
 		return index === -1 ? Number.POSITIVE_INFINITY : index;
 	};
 
-	const mechanismRecords = readRecords(modules.mechanisms, locale)
+	const mechanismRecords = readRecords(modules.mechanisms)
 		.map((record) => ({
 			record,
 			title: text(record.data, "title") ?? record.slug,
@@ -275,7 +258,7 @@ export const buildExportParts = (
 	);
 
 	// Shortest first, as the mechanism page lists them.
-	const actions = readRecords(modules.toolkit, locale)
+	const actions = readRecords(modules.toolkit)
 		.map(actionEntry)
 		.sort((a, b) => a.minutes - b.minutes || byTitle(a.entry, b.entry));
 	const mechanisms = mechanismRecords.map(({ record }) =>
@@ -292,7 +275,7 @@ export const buildExportParts = (
 		)
 		.map((action) => action.entry);
 
-	const glossary = readRecords(modules.glossary, locale)
+	const glossary = readRecords(modules.glossary)
 		.map(
 			({ slug, data, body, source }): ExportEntry => ({
 				kind: "glossary",
@@ -301,13 +284,12 @@ export const buildExportParts = (
 				body,
 				...fieldsOf(text(data, "definition") ?? ""),
 				description: text(data, "definition"),
-				locale: text(data, "locale"),
 				source,
 			}),
 		)
 		.sort(byTitle);
 
-	const examples = readRecords(modules.examples, locale)
+	const examples = readRecords(modules.examples)
 		.map(({ slug, data, body, source }) => {
 			const mechanism = text(data, "mechanism") ?? "";
 			const domain = text(data, "domain");
@@ -321,7 +303,6 @@ export const buildExportParts = (
 				body,
 				...fieldsOf(lede),
 				description: text(data, "summary"),
-				locale: text(data, "locale"),
 				source,
 			};
 			const position =
@@ -340,7 +321,7 @@ export const buildExportParts = (
 	const parts: ExportPart[] = [
 		{
 			title: "Chapters",
-			entries: buildExportChapters(modules.chapters, locale),
+			entries: buildExportChapters(modules.chapters),
 		},
 		{
 			title: mechanisms.some((entry) => entry.children)

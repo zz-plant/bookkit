@@ -16,9 +16,6 @@ import {
 	bookkit,
 	bookModule,
 	collidingPages,
-	ONNX_RUNTIME_WASM_BUILD,
-	onnxRuntimeWasmOnly,
-	optionalDependencies,
 	routePatternOf,
 } from "./integration";
 import { safeHtmlMdastPlugins } from "./markdown/safe-html";
@@ -29,13 +26,12 @@ type InjectedRoute = { pattern: string; entrypoint: URL; prerender?: boolean };
 
 /**
  * Runs config setup for a book at `root`, then route setup for each route;
- * returns their prerender, the routes injected, and the middleware added.
+ * returns their prerender and the routes injected.
  */
 const setUp = (
 	options: BookkitIntegrationOptions,
 	command: Command,
 	components: string[],
-	adapter?: object,
 	root = new URL("file:///book/"),
 ) => {
 	const hooks = bookkit(options).hooks as Record<
@@ -44,18 +40,14 @@ const setUp = (
 	>;
 	const updates: Array<Record<string, unknown>> = [];
 	const injected: InjectedRoute[] = [];
-	const middleware: Array<{ entrypoint: URL; order: string }> = [];
 	hooks["astro:config:setup"]({
 		command,
 		config: {
 			root,
 			srcDir: new URL("src/", root),
 			publicDir: new URL("static/", root),
-			adapter,
 		},
 		injectRoute: (route: InjectedRoute) => injected.push(route),
-		addMiddleware: (entry: { entrypoint: URL; order: string }) =>
-			middleware.push(entry),
 		updateConfig: (update: Record<string, unknown>) => updates.push(update),
 	});
 	const prerender = components.map((component) => {
@@ -63,7 +55,7 @@ const setUp = (
 		hooks["astro:route:setup"]({ route });
 		return route.prerender;
 	});
-	return { prerender, updates, injected, middleware };
+	return { prerender, updates, injected };
 };
 
 const injectedPattern = (routes: InjectedRoute[], pattern: string) =>
@@ -83,15 +75,8 @@ describe("bookkit() integration", () => {
 		]);
 	});
 
-	it("runs API routes on demand in a server build that has an adapter", () => {
-		const { prerender } = setUp({ runtime: "server" }, "build", ROUTES, {
-			name: "adapter",
-		});
-		expect(prerender).toEqual([false, undefined]);
-	});
-
-	it("serves the engine's pages, API routes, and middleware to every book", () => {
-		const { injected, middleware } = setUp({}, "build", []);
+	it("serves the engine's pages and API routes to every book", () => {
+		const { injected } = setUp({}, "build", []);
 		for (const pattern of [
 			"/",
 			"/404",
@@ -107,21 +92,13 @@ describe("bookkit() integration", () => {
 				"/src/routes/pages/",
 			);
 		}
-		expect(middleware).toHaveLength(1);
-		expect(middleware[0].order).toBe("pre");
-		expect(middleware[0].entrypoint.href).toEndWith(
-			"/src/routes/middleware.ts",
-		);
 	});
 
-	it("runs the engine's API routes on demand in dev and server builds only", () => {
+	it("runs the engine's API routes on demand in dev only", () => {
 		const prerenderOf = (...args: Parameters<typeof setUp>) =>
 			injectedPattern(setUp(...args).injected, "/api/mcp.json")?.prerender;
 		expect(prerenderOf({}, "dev", [])).toBe(false);
 		expect(prerenderOf({}, "build", [])).toBeUndefined();
-		expect(
-			prerenderOf({ runtime: "server" }, "build", [], { name: "adapter" }),
-		).toBe(false);
 		expect(
 			injectedPattern(setUp({}, "dev", []).injected, "/read")?.prerender,
 		).toBeUndefined();
@@ -139,13 +116,7 @@ describe("bookkit() integration", () => {
 				mkdirSync(join(book, "src", "pages", page, ".."), { recursive: true });
 				writeFileSync(join(book, "src", "pages", page), "");
 			}
-			const { injected } = setUp(
-				{},
-				"build",
-				[],
-				undefined,
-				pathToFileURL(`${book}/`),
-			);
+			const { injected } = setUp({}, "build", [], pathToFileURL(`${book}/`));
 			expect(injectedPattern(injected, "/read/examples")).toBeUndefined();
 			expect(injectedPattern(injected, "/sitemap.xml")).toBeUndefined();
 			// Astro skips `_` names, so they replace nothing.
@@ -156,24 +127,6 @@ describe("bookkit() integration", () => {
 		} finally {
 			rmSync(book, { recursive: true, force: true });
 		}
-	});
-
-	it("refuses a server build without an adapter, naming the setting and the fix", () => {
-		expect(() => setUp({ runtime: "server" }, "build", ROUTES)).toThrow(
-			/site\.runtime is "server" in src\/book\.config\.ts.*Add one to astro\.config\.mjs/,
-		);
-	});
-
-	it("tells the reader bundle whether request handlers exist", () => {
-		const define = (options: BookkitIntegrationOptions) =>
-			(
-				setUp(options, "build", [], { name: "adapter" }).updates[0] as {
-					vite: { define: Record<string, string> };
-				}
-			).vite.define["import.meta.env.BOOKKIT_SERVER_RUNTIME"];
-
-		expect(define({})).toBe("false");
-		expect(define({ runtime: "server" })).toBe("true");
 	});
 
 	it("tells the exports where the book's folder and public folder are", () => {
@@ -206,7 +159,6 @@ describe("bookkit() integration", () => {
 				},
 				logger: { warn: (message: string) => warnings.push(message) },
 				injectRoute: () => {},
-				addMiddleware: () => {},
 				updateConfig: () => {},
 			});
 			return warnings;
@@ -250,79 +202,6 @@ describe("bookkit() integration", () => {
 		onwarn(other, (warning) => shown.push(warning));
 
 		expect(shown).toEqual([other]);
-	});
-});
-
-describe("optionalDependencies", () => {
-	const plugin = optionalDependencies();
-	const context = (installed: boolean) => ({
-		resolve: async (source: string) =>
-			installed ? { id: `/node_modules/${source}/index.js` } : null,
-	});
-
-	it("leaves an installed optional dependency and other imports to Vite", async () => {
-		expect(
-			await plugin.resolveId.call(
-				context(true),
-				"@xenova/transformers",
-				"/a.ts",
-			),
-		).toEqual({ id: "/node_modules/@xenova/transformers/index.js" });
-		expect(
-			await plugin.resolveId.call(context(false), "zod", "/a.ts"),
-		).toBeNull();
-		expect(
-			await plugin.resolveId.call(
-				context(false),
-				"@xenova/transformers-extra",
-				"/a.ts",
-			),
-		).toBeNull();
-		expect(plugin.load("/a.ts")).toBeNull();
-	});
-
-	it("turns a missing one, or a file in it, into a module that throws a message naming it", async () => {
-		for (const source of [
-			"@xenova/transformers",
-			"@xenova/transformers/dist/ort-wasm-simd.wasm?url",
-		]) {
-			const id = await plugin.resolveId.call(context(false), source, "/a.ts");
-			expect(typeof id).toBe("string");
-			const code = plugin.load(id as string);
-			expect(code).toStartWith("throw new Error(");
-			expect(code).toContain(
-				'"@xenova/transformers is not installed, so the feature that needs it is off.',
-			);
-		}
-	});
-});
-
-describe("onnxRuntimeWasmOnly", () => {
-	const plugin = onnxRuntimeWasmOnly();
-	const resolved: Array<[string, string | undefined]> = [];
-	const context = {
-		resolve: async (source: string, importer: string | undefined) => {
-			resolved.push([source, importer]);
-			return { id: `/node_modules/${source}` };
-		},
-	};
-
-	it("bundles ONNX Runtime's WebAssembly-only build, found from the package that imports it", async () => {
-		const importer = "/node_modules/@xenova/transformers/src/backends/onnx.js";
-		expect(
-			await plugin.resolveId.call(context, "onnxruntime-web", importer),
-		).toEqual({ id: `/node_modules/${ONNX_RUNTIME_WASM_BUILD}` });
-		expect(resolved).toEqual([[ONNX_RUNTIME_WASM_BUILD, importer]]);
-	});
-
-	it("leaves every other import to Vite", async () => {
-		for (const source of [
-			"onnxruntime-web/dist/ort.min.js",
-			"onnxruntime-node",
-			"zod",
-		]) {
-			expect(await plugin.resolveId.call(context, source, "/a.ts")).toBeNull();
-		}
 	});
 });
 

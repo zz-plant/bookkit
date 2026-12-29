@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"$comment": "Deterministic MCP conformance fixture: pins each tool name, safety class, runtime class, idempotency, and destructive flag. Update only with a reviewed MCP boundary change.",
+	"tools": [
+		{
+			"name": "bookkit.create_book",
+			"safety": "requires_guard",
+			"runtimeClass": "moderate",
+			"idempotent": false
+		},
+		{
+			"name": "bookkit.read_book",
+			"safety": "read_only",
+			"runtimeClass": "instant",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.list_books",
+			"safety": "read_only",
+			"runtimeClass": "short",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.list_content",
+			"safety": "read_only",
+			"runtimeClass": "instant",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.list_skills",
+			"safety": "read_only",
+			"runtimeClass": "instant",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.list_mechanisms",
+			"safety": "read_only",
+			"runtimeClass": "instant",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.validate_book",
+			"safety": "read_only",
+			"runtimeClass": "long",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.compile_book",
+			"safety": "mutating",
+			"runtimeClass": "moderate",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.export_book",
+			"safety": "mutating",
+			"runtimeClass": "moderate",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.check_separation",
+			"safety": "read_only",
+			"runtimeClass": "moderate",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.check_corpus",
+			"safety": "read_only",
+			"runtimeClass": "moderate",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.find_similar_mechanisms",
+			"safety": "read_only",
+			"runtimeClass": "short",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.get_content_contract",
+			"safety": "read_only",
+			"runtimeClass": "instant",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.check_content",
+			"safety": "read_only",
+			"runtimeClass": "short",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.write_content",
+			"safety": "requires_guard",
+			"runtimeClass": "short",
+			"idempotent": true,
+			"destructive": true
+		},
+		{
+			"name": "bookkit.status",
+			"safety": "read_only",
+			"runtimeClass": "short",
+			"idempotent": true
+		},
+		{
+			"name": "bookkit.bets",
+			"safety": "read_only",
+			"runtimeClass": "short",
+			"idempotent": true
+		}
+	]
+}

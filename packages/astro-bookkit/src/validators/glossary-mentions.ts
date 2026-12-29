@@ -15,8 +15,6 @@ export type GlossaryTerm = {
 	term: string;
 	/** The entry's page slug, for the link to suggest. */
 	slug: string;
-	/** The entry's locale (`locale:`, else the book's default); a chapter is matched to terms of its own. */
-	locale: string;
 };
 
 export type GlossaryMention = {
@@ -26,12 +24,6 @@ export type GlossaryMention = {
 	term: string;
 	slug: string;
 };
-
-const localeOf = (data: Record<string, unknown>, defaultLocale: string) =>
-	(typeof data.locale === "string" && data.locale.trim()
-		? data.locale
-		: defaultLocale
-	).toLowerCase();
 
 const escapeRegExp = (value: string) =>
 	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -115,15 +107,9 @@ const proseLines = (source: string) => {
 export const firstUnlinkedGlossaryMentions = (
 	chapter: { file: string; source: string },
 	terms: readonly GlossaryTerm[],
-	defaultLocale = "en",
 ): GlossaryMention[] => {
-	const parsed = parseFrontmatter(chapter.source);
-	const locale = localeOf(
-		parsed.status === "ok" ? parsed.data : {},
-		defaultLocale,
-	);
 	const pending = terms
-		.filter((term) => term.term.trim() && term.locale === locale)
+		.filter((term) => term.term.trim())
 		.map((term) => ({ ...term, pattern: termPattern(term.term) }));
 	const mentions: GlossaryMention[] = [];
 	for (const { line, text, linked } of proseLines(chapter.source)) {
@@ -149,7 +135,6 @@ export const firstUnlinkedGlossaryMentions = (
 /** The glossary's terms from its files' frontmatter: `term`, and the page slug (`slug`, else the file name). */
 export const glossaryTermsFrom = (
 	entries: ReadonlyArray<{ file: string; source: string }>,
-	defaultLocale = "en",
 ): GlossaryTerm[] =>
 	entries.flatMap(({ file, source }) => {
 		const parsed = parseFrontmatter(source);
@@ -161,7 +146,6 @@ export const glossaryTermsFrom = (
 			{
 				term,
 				slug: typeof slug === "string" && slug ? slug : fromFile,
-				locale: localeOf(parsed.data, defaultLocale),
 			},
 		];
 	});

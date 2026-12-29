@@ -75,10 +75,10 @@ describe("ogCardFromHtml", () => {
 				page({
 					path: "/read",
 					title:
-						"Read • The Crumple Zone: How Systems Externalize Harm and What to Build Instead",
+						"Reading hub • The Crumple Zone: How Systems Externalize Harm and What to Build Instead",
 				}),
 			)?.card.title,
-		).toBe("Read");
+		).toBe("Reading hub");
 		expect(
 			ogCardFromHtml(
 				page({
@@ -95,7 +95,11 @@ describe("ogCardFromHtml", () => {
 	it("leaves pages that name their own image alone", () => {
 		expect(
 			ogCardFromHtml(
-				page({ path: "/read", title: "Read", image: "/covers/read.jpg" }),
+				page({
+					path: "/read",
+					title: "Reading hub",
+					image: "/covers/read.jpg",
+				}),
 			),
 		).toBeNull();
 		expect(ogCardFromHtml("<html><head></head></html>")).toBeNull();

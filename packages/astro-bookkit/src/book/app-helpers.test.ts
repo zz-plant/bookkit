@@ -52,26 +52,21 @@ describe("book app helpers", () => {
 		]);
 	});
 
-	it("builds reusable release note and version helper functions", () => {
-		const helpers = createReleaseNoteHelpers(
-			{
-				"../content/book/releases/2024-10-01.mdx": {
-					frontmatter: {
-						version: "0.2.0",
-						title: "Release",
-						date: "2024-10-01",
-						summary: "Summary",
-					},
+	it("builds a reusable release note helper function", () => {
+		const helpers = createReleaseNoteHelpers({
+			"../content/book/releases/2024-10-01.mdx": {
+				frontmatter: {
+					version: "0.2.0",
+					title: "Release",
+					date: "2024-10-01",
+					summary: "Summary",
 				},
 			},
-			{ latestLabel: "Current" },
-		);
+		});
 
 		const releaseNotes = helpers.getReleaseNotes();
-		const versionEntries = helpers.getVersionEntries();
 
 		expect(releaseNotes[0].version).toBe("0.2.0");
-		expect(versionEntries[0].label).toBe("Current");
 		expect(helpers.releaseModules).toBeTruthy();
 	});
 

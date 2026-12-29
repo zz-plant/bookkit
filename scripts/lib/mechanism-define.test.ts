@@ -79,6 +79,8 @@ describe("definePrompt", () => {
 				others: [],
 			}),
 		).toContain("never use it by name");
+		expect(prompt).toContain('"duplicateOf"');
+		expect(prompt).not.toContain("say so in the definition");
 	});
 });
 
@@ -98,6 +100,17 @@ describe("readDefinition", () => {
 		});
 		expect(readDefinition('{"definition":"d","is":["a"]}')).toEqual({
 			error: "the reply needs at least one is and one isNot",
+		});
+	});
+
+	it("reads a duplicate outcome instead of writing it into a definition", () => {
+		expect(
+			readDefinition(
+				'{"duplicateOf":"slow-walk","reason":"Same lever and evidence."}',
+			),
+		).toEqual({
+			duplicateOf: "slow-walk",
+			reason: "Same lever and evidence.",
 		});
 	});
 });

@@ -8,7 +8,7 @@ export type MechanismsIndexCopy = {
 
 /** What a book that sets no `mechanismsIndex` shows. */
 export const defaultMechanismsIndexCopy: MechanismsIndexCopy = {
-	lede: "The named patterns this book explains, and how to recognize each one.",
+	lede: "The named mechanisms this book explains, and how to recognize each one.",
 	urgency: {},
 };
 

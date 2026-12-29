@@ -1,4 +1,3 @@
-import { buildLocalePath } from "../localization/routes";
 import {
 	isGeneratedOgImage,
 	OG_IMAGE_HEIGHT,
@@ -11,8 +10,6 @@ import {
 } from "../seo/structured-data";
 
 export type { BookAuthor };
-
-type LocaleEntry = { code: string };
 
 export type LayoutMetadataState = {
 	resolvedCanonical?: string;
@@ -31,19 +28,10 @@ export type LayoutMetadataState = {
 	ogImageSize?: { width: number; height: number };
 	author?: string;
 	structuredDataScripts: unknown[];
-	hreflangEntries: Array<{
-		locale: string;
-		href: string;
-	}>;
-	hreflangDefault: string | null;
 };
 
 export const computeLayoutMetadata = ({
 	robots,
-	pathVersion,
-	currentVersionIsLatest,
-	versionArchiveNoindex,
-	isArchivePage,
 	ogTitle,
 	pageTitle,
 	ogDescription,
@@ -56,24 +44,14 @@ export const computeLayoutMetadata = ({
 	ogSiteName,
 	bookTitle,
 	ogLocale,
-	activeLocale,
 	ogImageAlt,
 	twitterImageAlt,
 	resolvedCanonical,
 	structuredData,
 	siteUrl,
 	author,
-	localeEntries,
-	pathWithoutLocale,
-	pathWithoutVersion,
-	resolvedDefaultLocale,
-	includeDefaultLocalePrefix,
 }: {
 	robots?: string;
-	pathVersion?: string | null;
-	currentVersionIsLatest?: boolean;
-	versionArchiveNoindex: boolean;
-	isArchivePage: boolean;
 	ogTitle?: string;
 	pageTitle: string;
 	ogDescription?: string;
@@ -86,25 +64,14 @@ export const computeLayoutMetadata = ({
 	ogSiteName?: string;
 	bookTitle: string;
 	ogLocale?: string;
-	activeLocale?: string;
 	ogImageAlt?: string;
 	twitterImageAlt?: string;
 	resolvedCanonical?: string;
 	structuredData?: unknown;
 	siteUrl?: string;
 	author?: BookAuthor;
-	localeEntries: LocaleEntry[];
-	pathWithoutLocale?: string;
-	pathWithoutVersion: string;
-	resolvedDefaultLocale?: string;
-	includeDefaultLocalePrefix: boolean;
 }): LayoutMetadataState => {
-	const resolvedRobots =
-		robots ??
-		((pathVersion && !currentVersionIsLatest) ||
-		(versionArchiveNoindex && isArchivePage)
-			? "noindex, nofollow"
-			: undefined);
+	const resolvedRobots = robots;
 	const resolvedOgTitle = ogTitle ?? pageTitle;
 	const resolvedOgDescription = ogDescription ?? metaDescription;
 	const resolvedTwitterCard =
@@ -115,7 +82,7 @@ export const computeLayoutMetadata = ({
 		twitterDescription ?? resolvedOgDescription;
 	const resolvedTwitterImage = twitterImage ?? ogImage;
 	const resolvedOgSiteName = ogSiteName ?? shortBookTitle(bookTitle);
-	const resolvedOgLocale = ogLocale ?? activeLocale;
+	const resolvedOgLocale = ogLocale ?? "en";
 	const generatedImage = isGeneratedOgImage(ogImage);
 	// A generated preview shows the page's title, so the title is its alt text.
 	const resolvedOgImageAlt =
@@ -131,7 +98,7 @@ export const computeLayoutMetadata = ({
 					name: pageTitle,
 					description: metaDescription,
 					url: resolvedCanonical,
-					inLanguage: activeLocale,
+					inLanguage: resolvedOgLocale,
 					author: authorData,
 					isPartOf: siteUrl
 						? {
@@ -154,41 +121,6 @@ export const computeLayoutMetadata = ({
 		...customStructuredData,
 	];
 
-	// Alternates only mean something when another language exists.
-	const hasAlternates = Boolean(siteUrl) && localeEntries.length > 1;
-	const hreflangEntries =
-		siteUrl && hasAlternates
-			? localeEntries.map((entry) => ({
-					locale: entry.code,
-					href: new URL(
-						buildLocalePath(
-							pathWithoutLocale ?? pathWithoutVersion,
-							entry.code,
-							{
-								defaultLocale: resolvedDefaultLocale,
-								includeDefaultPrefix: includeDefaultLocalePrefix,
-							},
-						),
-						siteUrl,
-					).toString(),
-				}))
-			: [];
-
-	const hreflangDefault =
-		siteUrl && hasAlternates && resolvedDefaultLocale
-			? new URL(
-					buildLocalePath(
-						pathWithoutLocale ?? pathWithoutVersion,
-						resolvedDefaultLocale,
-						{
-							defaultLocale: resolvedDefaultLocale,
-							includeDefaultPrefix: includeDefaultLocalePrefix,
-						},
-					),
-					siteUrl,
-				).toString()
-			: null;
-
 	return {
 		resolvedCanonical,
 		resolvedRobots,
@@ -207,7 +139,5 @@ export const computeLayoutMetadata = ({
 			: undefined,
 		author: author?.name,
 		structuredDataScripts,
-		hreflangEntries,
-		hreflangDefault,
 	};
 };

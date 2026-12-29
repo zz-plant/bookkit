@@ -50,7 +50,7 @@ describe("inspectBuildOutput", () => {
 
 		const result = await inspectBuildOutput({ book: "on-call", distDir: dist });
 		const lockouts = result.findings.filter((f) =>
-			f.message.includes("preview lockout"),
+			f.message.includes("lockout page"),
 		);
 
 		expect(result.ok).toBe(false);
@@ -219,16 +219,6 @@ describe("inspectBuildOutput", () => {
 		expect(indexable.findings[0]?.message).toContain("not published or stable");
 	});
 
-	it("refuses preview access on a static build, since nothing enforces it", async () => {
-		const result = await inspectBuildOutput({
-			book: "bad-people",
-			distDir: dist,
-			previewAccessOnStaticSite: true,
-		});
-		expect(result.ok).toBe(false);
-		expect(result.findings[0]?.message).toContain("every page here is public");
-	});
-
 	it("requires a chapter page once the book is past draft", async () => {
 		const empty = await inspectBuildOutput({
 			book: "on-call",
@@ -293,21 +283,6 @@ describe("inspectBuildOutput", () => {
 		const result = await inspectBuildOutput({ book: "on-call", distDir: dist });
 		expect(result.ok).toBe(false);
 		expect(result.findings[0]?.file).toBe("read/chapters/drills/index.html");
-	});
-
-	it("requires author-only pages to be noindex", async () => {
-		write(dist, "new-book/index.html", "<html><head></head></html>");
-		expect(
-			(await inspectBuildOutput({ book: "on-call", distDir: dist })).ok,
-		).toBe(false);
-		write(
-			dist,
-			"new-book/index.html",
-			'<html><head><meta name="robots" content="noindex, nofollow"></head></html>',
-		);
-		expect(
-			(await inspectBuildOutput({ book: "on-call", distDir: dist })).ok,
-		).toBe(true);
 	});
 
 	it("flags search results that lead to a missing page or heading", async () => {

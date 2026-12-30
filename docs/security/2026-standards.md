@@ -21,7 +21,7 @@ non-goal.
 
 | Standard | Status | Where |
 | --- | --- | --- |
-| Single-command bootstrap + pinned toolchain | Enforced | `mise.toml` + `package.json` pin Bun 1.4.3 (`scripts/toolchain-pins.test.ts`); `.devcontainer/devcontainer.json` runs `bun install --frozen-lockfile --ignore-scripts`. |
+| Single-command bootstrap + pinned toolchain | Enforced | `mise.toml` + `package.json` pin Bun 1.4.5 (`scripts/toolchain-pins.test.ts`); `.devcontainer/devcontainer.json` runs `bun install --frozen-lockfile --ignore-scripts`. |
 | Machine-readable repo map | Enforced | `AGENTS.md`, `docs/architecture.md` (checked by `bun run check:architecture`). |
 | Diff-scoped verification | Enforced | `bun run verify` plans gates from changed paths; `--quick` narrows tests; CI runs `verify --all`. |
 | Living changelog + migration notes | Manual | `CHANGELOG.md` entries include migration notes for breaking schema/config changes. |

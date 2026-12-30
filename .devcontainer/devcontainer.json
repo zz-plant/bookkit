@@ -1,6 +1,6 @@
 {
 	"name": "Bookkit",
-	"image": "oven/bun:1.4.3",
+	"image": "oven/bun:1.4.5",
 	"features": {
 		"ghcr.io/devcontainers/features/git:1": {}
 	},

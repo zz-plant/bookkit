@@ -132,13 +132,13 @@ export const bookConfig = {
 			title: "On-Call Runbook",
 			description:
 				"Classify alerts, pick a safe first action, escalate with a named target, and verify recovery.",
-			href: "https://on-call.book",
+			href: "https://bookkit-on-call.kanavj.workers.dev",
 		},
 		{
 			title: "Bad People",
 			description:
 				"How systems normalize harm and how to respond with small, reversible actions.",
-			href: "https://bad-people.book",
+			href: "https://bookkit-bad-people.kanavj.workers.dev",
 		},
 	],
 } as const;

@@ -194,19 +194,19 @@ export const bookConfig = {
 			title: "On-Call Runbook",
 			description:
 				"Classify alerts, pick a safe first action, escalate with a named target, and verify recovery.",
-			href: "https://on-call.book",
+			href: "https://bookkit-on-call.kanavj.workers.dev",
 		},
 		{
 			title: "Bad People",
 			description:
 				"How systems normalize harm and how to respond with small, reversible actions.",
-			href: "https://bad-people.book",
+			href: "https://bookkit-bad-people.kanavj.workers.dev",
 		},
 		{
 			title: "Don't Turn People Into Infrastructure",
 			description:
 				"Where institutional heat gets dumped, who absorbs it, and how to cool it down.",
-			href: "https://running-hot.book",
+			href: "https://bookkit-running-hot.kanavj.workers.dev",
 		},
 	],
 } as const;
